@@ -142,6 +142,30 @@ describe('launch settings', () => {
     }
   });
 
+  it('uses file access before the loopback default and lets explicit CLI access win', () => {
+    const { path, cleanup } = fixture();
+    try {
+      writeFileSync(path, 'access: lan');
+      for (const backend of ['strata', 'llama.cpp', 'vllm', 'ollama']) {
+        const model = backend === 'ollama' ? [] : ['--model', 'test'];
+        const fromFile = (...args) =>
+          parse(backend, ...model, '-c', path, ...args);
+        assert.deepEqual(
+          fromFile(),
+          parse(backend, ...model, '--access', 'lan')
+        );
+        assert.deepEqual(
+          fromFile('--access', 'local'),
+          parse(backend, ...model)
+        );
+      }
+      writeFileSync(path, 'access: public');
+      assert.throws(() => parse('ollama', '-c', path), /Unsupported --access/);
+    } finally {
+      cleanup();
+    }
+  });
+
   it('accepts quoted values, rejects unknown, duplicate or nested file settings', () => {
     const { dir, path, cleanup } = fixture();
     try {
@@ -328,7 +352,7 @@ itUnless(sandboxed, noPosixShell)(
         '#!/bin/sh\nprintf "%s\\n" "$@"\necho failed >&2\nexit 23\n',
         { mode: 0o700 }
       );
-      const model = 'test $(echo unsafe); x.gguf';
+      const model = 'test $(echo unsafe); \u009b31m x.gguf';
       const args = ['launch', 'llama.cpp', '--model', model];
       const result = spawnSync('node', ['bin/local-mind.js', ...args], {
         env: {
@@ -339,11 +363,21 @@ itUnless(sandboxed, noPosixShell)(
         encoding: 'utf8',
       });
       assert.equal(result.status, 23, result.stderr);
+      assert.match(result.stderr, /plan +llama-server .*\n│ session /);
       assert.match(
         result.stderr,
-        /plan +llama-server .*\n.*run +\$ llama-server .*\nfailed\n.*exit +23/
+        /│ start +.*Z\n│\n\$ llama-server .*\n\nfailed\n\n✗/
       );
-      assert.doesNotMatch(result.stderr, /debug /);
+      assert.match(
+        result.stderr,
+        /│ finish +.*Z\n│ duration +[\d.]+s\n│ exit +23/
+      );
+      assert.match(
+        result.stderr,
+        /│ session +([\da-f-]+)\n[\s\S]+│ session +\1\n/
+      );
+      assert.doesNotMatch(result.stderr, /debug |\u009b/);
+      assert.match(result.stderr, /\\u009b31m/);
       assert.deepEqual(
         result.stdout.trim().split('\n'),
         parseLaunch(args).launch.args
@@ -365,10 +399,11 @@ itUnless(sandboxed, noPosixShell)(
         { mode: 0o700 }
       );
       const env = {
-        ...process.env,
         PATH: dir + delimiter + process.env.PATH,
         LOCAL_MIND_DEBUG: '1',
         UNRELATED: 'hidden-environment-value',
+        COMMAND_STREAM_TRACE: 'true',
+        COMMAND_STREAM_VERBOSE: 'true',
       };
       const args = [
         'bin/local-mind.js',
@@ -390,10 +425,11 @@ itUnless(sandboxed, noPosixShell)(
       assert.equal(result.status, 0, result.stderr);
       assert.match(
         result.stderr,
-        /run +\$ OLLAMA_HOST=127\.0\.0\.1:11434 OLLAMA_CONTEXT_LENGTH=8192 ollama serve/
+        /\$ OLLAMA_HOST=127\.0\.0\.1:11434 OLLAMA_CONTEXT_LENGTH=8192 ollama serve/
       );
       assert.match(result.stderr, /debug +stdin closed/);
       assert.doesNotMatch(result.stderr, /hidden-environment-value/);
+      assert.match(result.stderr, /\n✓\n│ finish .*[\s\S]*│ exit +0\n/);
       assert.equal(result.stdout.trim(), '127.0.0.1:11434 8192');
     } finally {
       cleanup();
@@ -457,7 +493,9 @@ def main(args):
             time.sleep(5)
             return 8
         config = runner.derive_config()
-        if os.environ.get("STALE"):
+        if os.environ.get("STALE") == "numeric":
+            config["reasoning_loop_recovery"] = 0
+        elif os.environ.get("STALE"):
             config.pop("reasoning_loop_recovery", None)
         r.config_path.write_text(json.dumps(config))
         try:
@@ -523,6 +561,7 @@ itUnless(sandboxed, noPosixShell)(
       assert.ok(sent);
       assert.match(stderr, /model 25% +Loading test model/);
       assert.match(stderr, /Forwarding SIGINT/);
+      assert.match(stderr, /│ exit +130\n│ signal +SIGINT/);
       assert.doesNotMatch(
         stderr,
         /Expected JSON|returned .*JSON|runtime restart --profile/
@@ -545,6 +584,10 @@ itUnless(sandboxed, noPosixShell)(
       const { port } = server.address();
       launch.urls = [`http://127.0.0.1:${port}`];
       const { neighbors, env } = installTerminal(files);
+      const runtimeDir = join(dir, 'bin', 'python', 'bin');
+      mkdirSync(runtimeDir, { recursive: true });
+      const bundled = join(runtimeDir, 'python');
+      writeFileSync(bundled, '#!/bin/sh\nexec python3 "$@"\n', { mode: 0o700 });
       const argv = issue.map((value) =>
         value === '9932' ? String(port) : value
       );
@@ -562,7 +605,8 @@ itUnless(sandboxed, noPosixShell)(
       ]) {
         const result = run(recovery, mode, '--verbose');
         assert.match(result.stderr, /plan +strata launch/);
-        assert.match(result.stderr, /run +.*strata-launch.py/);
+        assert.ok(result.stderr.includes(bundled), result.stderr);
+        assert.match(result.stderr, /\$ .*strata-launch\.py/);
         assert.match(result.stderr, /runtime restart --profile .*--plan/);
         assert.match(result.stderr, /debug +Verified recovery/);
         assert.match(result.stderr, /check +Connecting to/);
@@ -604,6 +648,10 @@ itUnless(sandboxed, noPosixShell)(
       assert.equal(failure.status, 6);
       assert.match(failure.stderr, /Unavailable model/);
       assert.equal(failure.stdout, '');
+      assert.throws(() => readFileSync(first), /ENOENT/);
+      env.STALE = 'numeric';
+      const numeric = run(recovery, 'false');
+      assert.equal(numeric.status, 6, numeric.stderr);
       assert.throws(() => readFileSync(first), /ENOENT/);
       env.STALE = '';
       env.LAUNCH = 'not a JSON response';

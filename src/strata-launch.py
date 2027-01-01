@@ -71,8 +71,11 @@ if argv[0] == "launch":
         # Fail before binding if tuning or a different Terminal version lost
         # the setting. A reused server never calls start and is checked in JS.
         path = runner.launch_dir() / f"{self.name}.json"
-        if (self.config_path != path or path.is_symlink()
-                or runner.read_config(path).get("reasoning_loop_recovery") != recovery):
+        actual = None
+        if self.config_path == path and not path.is_symlink():
+            actual = runner.read_config(path).get("reasoning_loop_recovery")
+        # Python also considers the JSON numbers 0 and 1 equal to booleans.
+        if type(actual) is not type(recovery) or actual != recovery:
             raise runner.LaunchError("Strata recovery config changed before startup.",
                                      "Check the Terminal version and launch profile.", 6)
         debug(f"Verified recovery before starting {path.name}")

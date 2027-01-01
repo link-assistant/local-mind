@@ -33,7 +33,12 @@ export function strataTerminal(recovery, verbose) {
   }
   const paths = windows
     ? ['python/python.exe', '.venv/Scripts/python.exe']
-    : ['python/bin/python3', 'bin/python/bin/python3', 'python/bin/python'];
+    : [
+        'python/bin/python3',
+        'bin/python/bin/python3',
+        'python/bin/python',
+        'bin/python/bin/python',
+      ];
   const file =
     process.env.STRATA_PYTHON ||
     paths.map((path) => join(root, path)).find(existsSync) ||

@@ -34,7 +34,7 @@ local-mind launch ollama --port 11434 --context 8192
 
 ## Following a launch
 
-A real launch writes a timeline to stderr, including over SSH or from a script. The plan shows the backend options. Each `run` line shows the executable, arguments and environment overrides that Local Mind passes to command-stream. The display quotes unusual filenames for readability. Local Mind passes them directly as arguments. Foreground servers keep their own stdout and stderr. A dry run still writes just JSON to stdout.
+A real launch writes a timeline to stderr, including over SSH or from a script. The plan shows the backend options. Each [Start](https://github.com/link-foundation/start/pull/324) session records its start time, duration and exit status. The `$` line shows the executable, arguments and environment overrides that Local Mind passes to command-stream. The display quotes unusual filenames for readability. Local Mind passes them directly as arguments. Foreground servers keep their own stdout and stderr. A dry run still writes just JSON to stdout.
 
 With explicit Strata recovery, expect a Python adapter command followed by Strata progress and a read-only `runtime restart --plan` check. For example, part of a launch might look like this.
 
@@ -48,7 +48,7 @@ The adapter sends progress to stderr while reserving stdout for Strata's JSON. L
 
 If a launch takes time, the timeline reports elapsed time every 15 seconds while waiting for a Strata JSON response. A first launch can download tens of gigabytes and tune the model before it listens. Check `strata launch --status` and `strata logs --follow` in another terminal. Ctrl+C stops the current command with status 130. Check the status of any background service separately.
 
-For diagnostics, add `--verbose` or set `LOCAL_MIND_DEBUG=1`. This includes stream settings, interpreter and Terminal versions for recovery, response sizes and a Python stack trace after a minute in a slow adapter stage. To save a trace, run `./strata_launch.sh 2>launch.txt` with that setting. Review paths, model identifiers and backend messages before sharing the file.
+For diagnostics, add `--verbose` or set `LOCAL_MIND_DEBUG=1`. This includes stream settings, interpreter and Terminal versions for recovery, response sizes and a Python stack trace after a minute in a slow adapter stage. To save a trace, run `./strata_launch.sh 2>launch.txt` with that setting. The CLI disables command-stream’s global tracing because it can print the full child environment. Review paths, model identifiers and backend messages before sharing the file.
 
 ## Configuration
 
@@ -68,7 +68,7 @@ local-mind launch strata -c examples/strata.lino --port 9933 --dry-run
 ```
 
 - `--port` accepts 1–65535. `--context` is a positive number of tokens. Omit either to use the backend default. Ollama uses port 11434 by default.
-- Access defaults to `local` (loopback). `--access lan` exposes the service on network interfaces. Check authentication and firewall settings first. Strata also supports `tailscale` and `cloudflare`.
+- Access defaults to `local` (loopback). A file with `access: lan` now takes effect unless you override it with `--access local`. Either `access: lan` or `--access lan` exposes the service on network interfaces. Check authentication and firewall settings first. Strata also supports `tailscale` and `cloudflare`.
 - `--yes --no-tui` are implicit. Strata receives both switches. The other backends use noninteractive server commands with closed stdin. llama.cpp also gets `--no-webui`.
 - Strata alone accepts `--reasoning-loop-recovery`. Use `false` or `off` to disable it, `stop` to end a looping response, or `recover` or `true` to try recovery. Omit it to leave Strata's choice intact. Model restrictions still apply. For example, Strata falls back to `stop` for NemoChonk.
 

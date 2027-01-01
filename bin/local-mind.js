@@ -2,7 +2,6 @@
 import { readFileSync } from 'node:fs';
 import { URL } from 'node:url';
 import { parseLaunch } from '../src/launch.js';
-import { execute } from '../src/execute.js';
 
 const args = process.argv.slice(2);
 if (!args.length || args.includes('--help') || args.includes('-h')) {
@@ -34,6 +33,10 @@ if (!args.length || args.includes('--help') || args.includes('-h')) {
     if (dryRun) {
       console.log(JSON.stringify(launch, null, 2));
     } else {
+      // command-stream#282 prints the child environment before consulting
+      // trace:false. Keep diagnostics under Local Mind's control in this CLI.
+      process.env.COMMAND_STREAM_TRACE = 'false';
+      const { execute } = await import('../src/execute.js');
       process.exitCode = await execute(launch, verbose);
     }
   } catch (error) {

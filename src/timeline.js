@@ -1,10 +1,17 @@
+import { randomUUID } from 'node:crypto';
 import { setInterval, clearInterval } from 'node:timers';
 import { command } from 'command-stream/process-runner';
+import { createStartBlock, createFinishBlock } from 'start-command/timeline';
 
 // Display argv without evaluating it. Keep a control character in a filename
 // from starting a new timeline entry or issuing terminal escape sequences.
 function display(value) {
-  return /^[\w./:=+@,-]+$/.test(value) ? value : JSON.stringify(value);
+  return /^[\w./:=+@,-]+$/.test(value)
+    ? value
+    : JSON.stringify(value).replace(
+        /[\u007f-\u009f\u2028\u2029]/gu,
+        (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, '0')}`
+      );
 }
 
 function describe({ file, args, env = {} }) {
@@ -34,12 +41,16 @@ export function timeline(launch, verbose) {
       `plan   Set reasoning_loop_recovery=${launch.recovery} before start, then inspect strata runtime restart --plan and check the listener.`
     );
     if (launch.args.includes('--restart')) {
-      log('plan   Restart a reused server only if recovery differs.');
+      log(
+        'plan   Allow Strata to replace conflicting settings. Restart a reused server if recovery differs.'
+      );
     }
   }
 
   async function run(spec, capture = false) {
     const { file, args, env } = spec;
+    // Use Start's formatters with command-stream's lower-level runner for
+    // inherited foreground streams, bounded JSON and exact signal forwarding.
     const runner = command(file, args, {
       env: { ...process.env, ...env },
       stdin: 'ignore',
@@ -48,6 +59,7 @@ export function timeline(launch, verbose) {
       capture,
       captureLimit: 4 * 1024 * 1024,
       interruption: 'caller',
+      trace: false,
     }).runner();
     let interrupted;
     function stop(signal) {
@@ -70,11 +82,25 @@ export function timeline(launch, verbose) {
       debug(
         `stdin closed, stdout ${capture ? 'JSON' : 'inherited'}, stderr inherited`
       );
-      log(`run    $ ${describe(spec)}`);
+      const sessionId = randomUUID();
+      const start = process.hrtime.bigint();
+      const header = createStartBlock({
+        sessionId,
+        timestamp: new Date().toISOString(),
+        command: describe(spec),
+      });
+      console.error(`${header}\n`);
       const result = await runner;
       const signal = interrupted || result.signal;
       const code = { SIGINT: 130, SIGTERM: 143 }[signal] ?? result.exitCode;
-      log(`exit   ${code}${signal ? ` (${signal})` : ''} ${display(file)}`);
+      const footer = createFinishBlock({
+        sessionId,
+        timestamp: new Date().toISOString(),
+        durationMs: Number(process.hrtime.bigint() - start) / 1e6,
+        exitCode: code,
+        signal,
+      });
+      console.error(`\n${footer}`);
       if (signal || code === 130 || code === 143) {
         throw failure(`Interrupted ${display(file)}`, code || 1);
       }
