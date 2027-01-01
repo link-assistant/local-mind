@@ -1,33 +1,70 @@
-# js-ai-driven-development-pipeline-template
+# Local Mind
 
-A comprehensive template for AI-driven JavaScript/TypeScript development with full CI/CD pipeline support.
-
-This repository publishes the real test package
-`@link-foundation/example-package-name` so the template release pipeline is
-validated end to end with npm trusted publishing.
-
-## Features
-
-- **Multi-runtime support**: Works with Bun, Node.js, and Deno
-- **Universal testing**: Uses [test-anywhere](https://github.com/link-foundation/test-anywhere) for cross-runtime tests
-- **Automated releases**: Changesets-based versioning with GitHub Actions
-- **Optional Docker Hub publishing**: Docker images can be published after the matching npm version is visible
-- **Universal app example**: React UI for the package API with GitHub Pages, Electron, and Capacitor build paths
-- **Code quality**: ESLint + Prettier with pre-commit hooks via Husky
-- **Package manager agnostic**: Works with bun, npm, yarn, pnpm, and deno
-- **Broken link checks**: Automated link validation with [lychee](https://github.com/lycheeverse/lychee-action) and Web Archive fallback suggestions
+Start a local language model server from a terminal or SSH session. Use the same port, context and access options across Strata, llama.cpp, vLLM and Ollama.
 
 ## Quick Start
 
-### Using This Template
+Install the backend separately and put its executable on your `PATH`. The npm command uses Node.js 26+. From a checkout, run `bun install` and use `bun bin/local-mind.js` in place of `local-mind`.
 
-1. Click "Use this template" on GitHub to create a new repository
-2. Clone your new repository
-3. Update `package.json` with your package name and description
-4. Install dependencies: `bun install`
-5. Start developing!
+```sh
+npm install --global @link-assistant/local-mind
+local-mind launch strata \
+  --family qwen4-35b-a3b \
+  --model GSQ-RCO-IQ3_XXS \
+  --port 9932 \
+  --context 196608 \
+  --access local \
+  --reasoning-loop-recovery recover
+```
 
-### Development
+Add `--dry-run` to inspect the initial command, environment overrides and requested recovery value without running the backend. Strata may download model files on a real launch. It starts a background service and returns its addresses. The other servers run in the foreground.
+
+```sh
+local-mind launch llama.cpp --model "./models/my model.gguf" --port 8080 --context 8192
+local-mind launch vllm --model org/model --port 8000 --context 8192
+local-mind launch ollama --port 11434 --context 8192
+```
+
+| Backend   | Executable      | Model selection                                                 |
+| --------- | --------------- | --------------------------------------------------------------- |
+| Strata    | `strata launch` | `--model` build and optional `--family`                         |
+| llama.cpp | `llama-server`  | `--model` GGUF file                                             |
+| vLLM      | `vllm serve`    | `--model` model ID or directory                                 |
+| Ollama    | `ollama serve`  | Select the model in each API request. Omit `--model` at launch. |
+
+## Configuration
+
+Use `--config FILE` or `-c FILE` for a Links Notation file like [examples/strata.lino](examples/strata.lino). Supply one value per key and quote paths containing spaces. CLI settings override file settings. The launcher reads only the file you select.
+
+```text
+family: qwen4-35b-a3b
+model: GSQ-RCO-IQ3_XXS
+port: 9932
+context: 196608
+access: local
+reasoning_loop_recovery: recover
+```
+
+```sh
+local-mind launch strata -c examples/strata.lino --port 9933 --dry-run
+```
+
+- `--port` accepts 1–65535. `--context` is a positive number of tokens. Omit either to use the backend default. Ollama uses port 11434 by default.
+- Access defaults to `local` (loopback). `--access lan` exposes the service on network interfaces. Check authentication and firewall settings first. Strata also supports `tailscale` and `cloudflare`.
+- `--yes --no-tui` are implicit. Strata receives both switches. The other backends use noninteractive server commands with closed stdin. llama.cpp also gets `--no-webui`.
+- Strata alone accepts `--reasoning-loop-recovery`. Use `false` or `off` to disable it, `stop` to end a looping response, or `recover` or `true` to try recovery. Omit it to leave Strata's choice intact. Model restrictions still apply. For example, Strata falls back to `stop` for NemoChonk.
+
+### How Strata applies recovery
+
+For explicit recovery, use a recent Strata Terminal distribution with its Python launch modules and JSON runtime plans. Local Mind follows the `strata` symlink on PATH. For a custom install, set `LOCAL_MIND_STRATA_ROOT` to the directory containing `strata.py` and `strata_cli`. It uses `STRATA_PYTHON` if set, then the bundled interpreter or a system Python 3.10+ for source checkouts.
+
+On first start a small adapter runs inside the Terminal CLI process. It adds the typed value while Strata builds the exact model and context config and verifies it before starting the server. No client can reach a preliminary server with default recovery. The adapter leaves Strata's installed code unchanged. Without the flag, Local Mind runs the native command directly and leaves all config keys to Strata. Repeat the option when you need it on subsequent launches because Strata rebuilds its launch file.
+
+Changing recovery on a reused server requires `--restart`, which can interrupt requests. Local Mind checks the runtime profile, instance, owner and config digest before updating only its private `launch/<name>.json`. It waits for Strata to confirm readiness before reporting success. A failed restart can leave the original server running. Inspect it with `strata launch --status`.
+
+**Reasoning effort matters.** For Qwen4, the `recover` retry that switches to low effort targets `high` and `xhigh` instructions in the first system message. With `effort_position: "end"`, the requested effort can be in a later message, so that rule need not match the request's effort. In the [examined Strata version](dev/log/issues/1/pulls/2/README.md), when there is no eligible instruction to swap, Strata can end thinking and let the model answer. With `stop`, it ends the turn immediately upon loop detection.
+
+## Development
 
 ```bash
 # Install dependencies
@@ -55,7 +92,7 @@ npm run example:web:build
 npm run example:desktop:package
 
 # Try the CLI locally
-node bin/example-package-name.js add 2 3
+bun bin/local-mind.js launch strata -c examples/strata.lino --dry-run
 ```
 
 ## Project Structure
@@ -299,17 +336,7 @@ The link checker workflow (`.github/workflows/links.yml`) validates all links in
 
 Add regex patterns to `.lycheeignore` to exclude URLs from checks (e.g., local dev URLs, example.com, known rate-limited sites).
 
-## Configuration
-
-### Updating Package Name
-
-After creating a repository from this template, update the package name in:
-
-1. `package.json`: replace `"@link-foundation/example-package-name"` with your package name
-2. `.changeset/config.json`: Package references
-
-Release scripts derive the package name from `package.json` at runtime, so no
-script-level package-name constants need to be edited during template adoption.
+## Release configuration
 
 ### Protected-Branch Release Pull Requests
 

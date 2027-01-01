@@ -37,20 +37,20 @@ function windowsSymlinkSkipReason() {
 const symlinkSkipReason = windowsSymlinkSkipReason();
 
 describe('publishable package metadata', () => {
-  it('uses the real link-foundation example package name', () => {
-    expect(packageJson.name).toBe('@link-foundation/example-package-name');
+  it('uses the local-mind package name', () => {
+    expect(packageJson.name).toBe('@link-assistant/local-mind');
     expect(packageJson.publishConfig).toEqual({ access: 'public' });
-    expect(lockJson.name).toBe('@link-foundation/example-package-name');
-    expect(lockJson.packages[''].name).toBe(
-      '@link-foundation/example-package-name'
-    );
+    expect(lockJson.name).toBe('@link-assistant/local-mind');
+    expect(lockJson.packages[''].name).toBe('@link-assistant/local-mind');
   });
 
   it('defines a globally installable CLI command', () => {
     expect(packageJson.bin).toEqual({
+      'local-mind': 'bin/local-mind.js',
       'example-package-name': 'bin/example-package-name.js',
     });
     expect(existsSync('bin/example-package-name.js')).toBe(true);
+    expect(existsSync('bin/local-mind.js')).toBe(true);
   });
 
   it('runs package functions through the CLI command', () => {

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { writeFileSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { itUnless, sandboxed, noPosixShell } from './helpers/skip.js';
@@ -130,10 +130,16 @@ itUnless(sandboxed, noPosixShell)(
         ],
         options
       ).trim();
+      // npm ci caches tarballs but may never fetch registry metadata.
+      // Seed the consumer's resolution with the same locked runtime graph.
+      const lock = JSON.parse(readFileSync('package-lock.json', 'utf8'));
+      lock.packages[''] = {};
+      writeFileSync(join(cwd, 'package-lock.json'), JSON.stringify(lock));
       execFileSync(
         'npm',
         [
           'install',
+          '--omit=optional',
           '--offline',
           '--no-audit',
           '--no-fund',
@@ -149,6 +155,27 @@ itUnless(sandboxed, noPosixShell)(
           options
         ),
         /Usage: example-package-name/
+      );
+      const cli = join(cwd, 'node_modules', '.bin', 'local-mind');
+      const adapter = join(
+        cwd,
+        'node_modules',
+        '@link-assistant',
+        'local-mind',
+        'src',
+        'strata-launch.py'
+      );
+      assert.ok(readFileSync(adapter).length > 0);
+      assert.match(execFileSync(cli, ['--help'], options), /Usage: local-mind/);
+      assert.equal(
+        JSON.parse(
+          execFileSync(
+            cli,
+            ['launch', 'llama.cpp', '--model', 'demo.gguf', '--dry-run'],
+            options
+          )
+        ).file,
+        'llama-server'
       );
     } finally {
       rmSync(cwd, { recursive: true, force: true });

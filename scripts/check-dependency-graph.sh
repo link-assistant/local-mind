@@ -9,7 +9,7 @@
 #
 # Usage: check-dependency-graph.sh <base-sha> <head-sha> [--require]
 # Needs GH_TOKEN and REPO; writes `enabled=true|false` and
-# `state=enabled|disabled|unavailable` to GITHUB_OUTPUT.
+# `state=enabled|disabled|forbidden|unavailable` to GITHUB_OUTPUT.
 # Optional: DEPENDENCY_GRAPH_ATTEMPTS (default 3),
 # DEPENDENCY_GRAPH_RETRY_SECONDS (default 10) and DEPENDENCY_GRAPH_DEBUG=1,
 # which prints every raw API answer.
@@ -25,7 +25,18 @@ debug() {
   if [ "${DEPENDENCY_GRAPH_DEBUG:-0}" = 1 ]; then echo "[debug] $*"; fi
 }
 
-# Prints enabled, disabled, unavailable or retry for one answer of `gh api`.
+# GitHub can refuse this endpoint without disclosing the graph setting.
+# Require the specific API error body and independently verify contents
+# access before treating this as an administrator prerequisite.
+review_forbidden() {
+  jq -se 'length == 1 and (.[0] | .message == "Forbidden" and .status == "403"
+    and .documentation_url == "https://docs.github.com/rest/dependency-graph/dependency-review#get-a-diff-of-the-dependencies-between-commits")' \
+    <<< "$1" >/dev/null 2>&1 &&
+    gh api "repos/$REPO/git/commits/$BASE" |
+    jq -e --arg base "$BASE" '.sha == $base' >/dev/null
+}
+
+# Classify one answer of `gh api`.
 classify() {
   local status="$1" response="$2"
   if [ "$status" = 0 ]; then
@@ -40,6 +51,8 @@ classify() {
     echo retry
   elif [[ "$response" != *$'\n'* ]] && grep -Eqi '^gh: (The )?dependency graph (is|has been) (disabled|not enabled)( for this repository)?\.? \(HTTP 403\)$' <<<"$response"; then
     echo disabled
+  elif [[ "$response" == "gh: Forbidden (HTTP 403)" ]] && review_forbidden "$3"; then
+    echo forbidden
   elif grep -Eq '\(HTTP 4[0-9][0-9]\)' <<<"$response"; then
     echo unavailable
   else
@@ -54,8 +67,12 @@ response=""
 for attempt in $(seq 1 "$ATTEMPTS"); do
   status=0
   response="$(gh api "repos/$REPO/dependency-graph/compare/$BASE...$HEAD" 2>"$diagnostic")" || status=$?
-  if [ "$status" != 0 ]; then response=$(cat "$diagnostic"); fi
-  verdict="$(classify "$status" "$response")"
+  body=""
+  if [ "$status" != 0 ]; then
+    body="$response"
+    response=$(cat "$diagnostic")
+  fi
+  verdict="$(classify "$status" "$response" "$body")"
   debug "attempt $attempt/$ATTEMPTS: exit $status, verdict $verdict, answer: $response"
   if [ "$verdict" != retry ]; then
     state="$verdict"
@@ -80,13 +97,16 @@ enabled=false
 if [ "$state" = disabled ]; then
   message="The dependency graph of $REPO is disabled, so dependency review cannot run. \
 A repository administrator has to enable \"Dependency graph\" at $SETTINGS."
+elif [ "$state" = forbidden ]; then
+  message="GitHub refused dependency review for $REPO despite repository contents access. \
+A repository administrator must check Dependency graph at $SETTINGS and grant access to dependency review."
 else
   message="Could not tell whether the dependency graph of $REPO is enabled: \
 the GitHub API could not confirm access. Check \"Dependency graph\" at $SETTINGS \
 and verify that the workflow token has repository contents access. \
 Set DEPENDENCY_GRAPH_DEBUG=1 to print every answer."
 fi
-if [ "$state" != disabled ] || [ "$MODE" = "--require" ]; then
+if [[ "$state" != disabled && "$state" != forbidden ]] || [ "$MODE" = "--require" ]; then
   echo "::error::$message"
   exit 1
 fi

@@ -6,16 +6,18 @@ import { tmpdir } from 'node:os';
 import { itUnless, sandboxed, noPosixShell } from './helpers/skip.js';
 
 const itShell = itUnless(sandboxed, noPosixShell);
-function probe(answer, mode = '', recovery = false) {
+function probe(answer, mode = '', recovery = false, body = '') {
   const dir = mkdtempSync(join(tmpdir(), 'dependency-graph-'));
   try {
     writeFileSync(
       join(dir, 'gh'),
       `#!/usr/bin/env bash
 printf 'call\\n' >> "$CALLS"
+if [[ "$2" == */git/commits/base ]]; then echo '{"sha":"base"}'; exit 0; fi
 if [[ "$RECOVERY" == 1 && -s "$CALLS" && $(wc -l < "$CALLS") -gt 1 ]]; then echo "[]"; exit 0; fi
 if [[ "$ANSWER" == enabled ]]; then echo "[]"; echo diagnostic >&2; exit 0; fi
 if [[ "$ANSWER" == json:* ]]; then echo "\${ANSWER#json:}"; exit 0; fi
+printf '%s' "$BODY"
 printf '%s\\n' "$ANSWER" >&2
 exit 1
 `,
@@ -33,6 +35,7 @@ exit 1
           PATH: `${dir}:${process.env.PATH}`,
           REPO: 'owner/repo',
           ANSWER: answer,
+          BODY: body,
           RECOVERY: recovery ? '1' : '0',
           CALLS: calls,
           GITHUB_OUTPUT: output,
@@ -51,6 +54,27 @@ exit 1
   }
 }
 describe('dependency graph prerequisite', () => {
+  itShell(
+    'warns only on an authenticated dependency review refusal in PRs',
+    () => {
+      const body = JSON.stringify({
+        message: 'Forbidden',
+        status: '403',
+        documentation_url:
+          'https://docs.github.com/rest/dependency-graph/dependency-review#get-a-diff-of-the-dependencies-between-commits',
+      });
+      const refusal = 'gh: Forbidden (HTTP 403)';
+      const pr = probe(refusal, '', false, body);
+      expect(pr.status).toBe(0);
+      expect(pr.calls).toBe(2);
+      expect(pr.output).toContain('enabled=false\nstate=forbidden');
+      expect(pr.stdout).toContain('::warning::');
+      expect(probe(refusal, '--require', false, body).status).toBe(1);
+      expect(
+        probe(refusal, '', false, body.replace('graph', 'other')).status
+      ).toBe(1);
+    }
+  );
   itShell('rejects an inconclusive 403', () => {
     expect(
       probe(
