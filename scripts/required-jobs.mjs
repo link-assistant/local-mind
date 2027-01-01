@@ -33,7 +33,8 @@ function securityJobs(needs, event) {
     if (
       enabled
         ? graph.state !== 'enabled'
-        : event !== 'pull_request' || graph.state !== 'disabled'
+        : event !== 'pull_request' ||
+          !['disabled', 'forbidden'].includes(graph.state)
     ) {
       throw new Error('Unconfirmed dependency graph decision');
     }

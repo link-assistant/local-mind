@@ -212,6 +212,15 @@ describe('selection evidence', () => {
       'dependency-graph',
       'npm-audit',
     ]);
+    needs['dependency-graph'].outputs.state = 'forbidden';
+    assert.deepEqual(requiredJobs(needs, env), [
+      'scope',
+      'dependency-graph',
+      'npm-audit',
+    ]);
+    assert.throws(() =>
+      requiredJobs(needs, { ...env, GITHUB_EVENT_NAME: 'push' })
+    );
   });
   itUnless(sandboxed, noPosixShell)(
     'requires every mandatory workflow job',
