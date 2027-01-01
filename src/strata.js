@@ -71,7 +71,10 @@ export async function launchStrata({ args, recovery }, run) {
   ];
   const plan = await run([...restart, '--plan']);
   const { path, original } = readRunningConfig(profile, plan);
-  const config = JSON.parse(original.toString('utf8'));
+  // Preserve numeric tokens such as 64-bit seeds across the JSON rewrite.
+  const config = JSON.parse(original.toString('utf8'), (key, value, context) =>
+    typeof value === 'number' ? JSON.rawJSON(context.source) : value
+  );
   if (config.reasoning_loop_recovery !== recovery) {
     if (launch.reused !== false && !args.includes('--restart')) {
       throw new Error(

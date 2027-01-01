@@ -38,7 +38,8 @@ function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'local-mind-'));
   mkdirSync(join(dir, 'launch'));
   const path = join(dir, 'launch', 'model.json');
-  const original = '{"port":9932,"args":["--max-context","196608"]}';
+  const original =
+    '{"port":9932,"args":["--max-context","196608"],"seed":9007199254740993}';
   writeFileSync(path, original);
   const launch = {
     profile: 'launch-model',
@@ -53,7 +54,7 @@ function fixture() {
     current_source_sha256: hash(original),
     current_owner_id: 'a'.repeat(32),
     current_instance_id: 'b'.repeat(32),
-    current_profile_revision: 'c'.repeat(64),
+    current_profile_revision: 'c'.repeat(16),
   };
   return {
     dir,
@@ -181,6 +182,7 @@ describe('Strata server configuration', () => {
           }
         );
         const updated = readFileSync(path, 'utf8');
+        assert.match(updated, /"seed":\s*9007199254740993/);
         assert.deepEqual(JSON.parse(updated), {
           ...JSON.parse(original),
           reasoning_loop_recovery: value,
@@ -238,6 +240,24 @@ describe('Strata server configuration', () => {
       writeFileSync(path, '{}');
       await assert.rejects(launchStrata(optIn, run), /differs/);
       assert.equal(readFileSync(path, 'utf8'), '{}');
+    } finally {
+      cleanup();
+    }
+  });
+
+  it('leaves concurrent edits intact if Strata rejects a restart', async () => {
+    const { launch, plan, path, cleanup } = fixture();
+    try {
+      const responses = [launch, plan];
+      const run = async () => {
+        if (responses.length) {
+          return responses.shift();
+        }
+        writeFileSync(path, '{"port":9933}');
+        throw new Error('source_changed_after_preview');
+      };
+      await assert.rejects(launchStrata(example(), run), /config changed/);
+      assert.equal(readFileSync(path, 'utf8'), '{"port":9933}');
     } finally {
       cleanup();
     }
