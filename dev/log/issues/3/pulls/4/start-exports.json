@@ -1,0 +1,9 @@
+{
+  "name": "start-command",
+  "version": "1.2.5",
+  "main": "src/bin/cli.js",
+  "exports": {
+    ".": "./src/bin/cli.js",
+    "./execution-store": "./src/lib/execution-store.js"
+  }
+}

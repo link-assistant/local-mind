@@ -1,0 +1,11 @@
+│ +0.00s plan   strata launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS --port 9932 --context 196608 --access local --yes --no-tui --output json
+│ +0.00s plan   Set reasoning_loop_recovery=recover before start, then inspect strata runtime restart --plan and check the listener.
+│ +0.00s debug  stdin closed, stdout JSON, stderr inherited
+│ +0.00s run    $ LOCAL_MIND_DEBUG=1 <checkout>/experiments/strata-progress.py -I -u -X utf8 <checkout>/src/strata-launch.py <terminal> "\"recover\"" launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS --port 9932 --context 196608 --access local --yes --no-tui --output json
+│ debug  Strata 0.2.29 with Python 3.15.2
+│ engine  Checking test engine
+│ model 20%  Preparing test model
+│ +1.37s exit   6 <checkout>/experiments/strata-progress.py
+│ +1.37s debug  Received 119 bytes from Strata
+local-mind: Test engine unavailable Offline probe finished.
+exit 6

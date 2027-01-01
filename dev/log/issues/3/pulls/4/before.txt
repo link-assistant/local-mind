@@ -1,0 +1,2 @@
+local-mind: Test engine unavailable Offline probe finished.
+exit 6

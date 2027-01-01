@@ -1,0 +1,5 @@
+{
+  "date": "2026-12-08T01:06:27Z",
+  "message": "tests: the held-installer test does not depend on the manifest it runs against\n\ntest_a_held_installer_stays_named_at_its_old_version compared expand() of the current manifest with expand() of the same manifest without held_installers;\nthat holds only while the manifest holds none (it does at 0.2.29, where the Mac dmg is held). The test now sets held_installers itself. Test only.",
+  "sha": "3f72fa282604d2405e00a73c928c5076bc0c0df0"
+}

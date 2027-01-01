@@ -1,0 +1,74 @@
+[
+  {
+    "number": 279,
+    "state": "CLOSED",
+    "title": "sh loses already printed stdout when a timeout terminates the child",
+    "url": "https://github.com/link-foundation/command-stream/issues/279"
+  },
+  {
+    "number": 276,
+    "state": "CLOSED",
+    "title": "ProcessRunner.stream() turns a capture failure into a false child exit 1 and an unhandled rejection",
+    "url": "https://github.com/link-foundation/command-stream/issues/276"
+  },
+  {
+    "number": 254,
+    "state": "CLOSED",
+    "title": "Allow attached Windows ProcessRunner commands when detached PowerShell loses stdout",
+    "url": "https://github.com/link-foundation/command-stream/issues/254"
+  },
+  {
+    "number": 263,
+    "state": "CLOSED",
+    "title": "Allow piped foreground commands to inherit the caller process group on Unix",
+    "url": "https://github.com/link-foundation/command-stream/issues/263"
+  },
+  {
+    "number": 275,
+    "state": "CLOSED",
+    "title": "Support opt-in cleanup of owned workers on normal ProcessRunner exit",
+    "url": "https://github.com/link-foundation/command-stream/issues/275"
+  },
+  {
+    "number": 247,
+    "state": "CLOSED",
+    "title": "Expose caller-owned interruption for observable ProcessRunner children",
+    "url": "https://github.com/link-foundation/command-stream/issues/247"
+  },
+  {
+    "number": 251,
+    "state": "CLOSED",
+    "title": "Expose the actual child exit after stopping a managed ProcessRunner",
+    "url": "https://github.com/link-foundation/command-stream/issues/251"
+  },
+  {
+    "number": 237,
+    "state": "CLOSED",
+    "title": "@resvg/resvg-js (MPL-2.0, 13 platform packages), gifenc and @xterm/headless are hard dependencies though only terminal capture/artifacts use them",
+    "url": "https://github.com/link-foundation/command-stream/issues/237"
+  },
+  {
+    "number": 233,
+    "state": "CLOSED",
+    "title": "Address all 7 open issues in link-foundation/command-stream",
+    "url": "https://github.com/link-foundation/command-stream/issues/233"
+  },
+  {
+    "number": 47,
+    "state": "CLOSED",
+    "title": "gh pr create output not captured by command-stream",
+    "url": "https://github.com/link-foundation/command-stream/issues/47"
+  },
+  {
+    "number": 175,
+    "state": "CLOSED",
+    "title": "PTY-backed execution, terminal emulation, and TUI frame capture with unrolling (text snapshot + image/animation)",
+    "url": "https://github.com/link-foundation/command-stream/issues/175"
+  },
+  {
+    "number": 155,
+    "state": "CLOSED",
+    "title": "stream() async iterator does not yield exit chunks and can hang if process stdout stays open",
+    "url": "https://github.com/link-foundation/command-stream/issues/155"
+  }
+]

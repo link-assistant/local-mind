@@ -1,0 +1,26 @@
+▶ npm registry package version checks
+  ✔ builds npm registry metadata URLs for scoped packages (0.509459ms)
+  ✔ returns true when package metadata contains the requested version (0.25575ms)
+  ✔ rejects missing, malformed and mismatched identities (17.615667ms)
+  ✔ treats package 404 as an expected unpublished result (0.104667ms)
+  ✔ throws for unexpected registry failures (0.635584ms)
+✔ npm registry package version checks (19.775459ms)
+▶ release npm registry usage
+  ✔ does not shell out to npm view for expected missing package versions (0.1985ms)
+✔ release npm registry usage (0.267875ms)
+✔ installs the packed CLI offline and prints help (1525.9775ms)
+▶ publishable package metadata
+  ✔ uses the local-mind package name (0.443958ms)
+  ✔ defines a globally installable CLI command (0.098166ms)
+  ✔ runs package functions through the CLI command (0.111417ms)
+  ✔ runs when invoked through an npm-style bin symlink (25.606417ms)
+  ✔ publishes only the package runtime surface (0.11225ms)
+✔ publishable package metadata (27.038916ms)
+ℹ tests 12
+ℹ suites 3
+ℹ pass 12
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1595.521751
