@@ -2,11 +2,20 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export function toolPins() {
-  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages;
-  const pins = Object.keys(lock[''].devDependencies).map((name) => [
-    name,
-    lock[`node_modules/${name}`].version,
-  ]);
+  const pins = [];
+  for (const dir of [
+    '.',
+    'examples/universal-app',
+    '.github/actions/artifact-transport',
+  ]) {
+    const { packages } = JSON.parse(
+      readFileSync(`${dir}/package-lock.json`, 'utf8')
+    );
+    const { dependencies, devDependencies } = packages[''];
+    for (const name of Object.keys({ ...dependencies, ...devDependencies })) {
+      pins.push([name, packages[`node_modules/${name}`].version]);
+    }
+  }
   for (const file of readdirSync('.github/workflows').filter((name) =>
     /\.ya?ml$/.test(name)
   )) {
