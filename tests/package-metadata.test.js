@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-import { runCli } from '../bin/example-package-name.js';
+import { runCli } from '../examples/example-package-name.js';
 import { itUnless, sandboxed } from './helpers/skip.js';
 
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -22,7 +22,10 @@ function windowsSymlinkSkipReason() {
   }
   const fixture = mkdtempSync(join(tmpdir(), 'symlink-permission-'));
   try {
-    symlinkSync(resolve('bin/example-package-name.js'), join(fixture, 'bin'));
+    symlinkSync(
+      resolve('examples/example-package-name.js'),
+      join(fixture, 'bin')
+    );
     return null;
   } catch (error) {
     if (error.code === 'EPERM') {
@@ -47,9 +50,9 @@ describe('publishable package metadata', () => {
   it('defines a globally installable CLI command', () => {
     expect(packageJson.bin).toEqual({
       'local-mind': 'bin/local-mind.js',
-      'example-package-name': 'bin/example-package-name.js',
     });
-    expect(existsSync('bin/example-package-name.js')).toBe(true);
+    expect(lockJson.packages[''].bin).toEqual(packageJson.bin);
+    expect(existsSync('examples/example-package-name.js')).toBe(true);
     expect(existsSync('bin/local-mind.js')).toBe(true);
   });
 
@@ -78,7 +81,7 @@ describe('publishable package metadata', () => {
     const linkPath = join(tempRoot, 'example-package-name');
 
     try {
-      symlinkSync(resolve('bin/example-package-name.js'), linkPath);
+      symlinkSync(resolve('examples/example-package-name.js'), linkPath);
       const result = spawnSync(
         process.execPath,
         [

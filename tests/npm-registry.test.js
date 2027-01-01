@@ -1,5 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  writeFileSync,
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { itUnless, sandboxed, noPosixShell } from './helpers/skip.js';
@@ -148,13 +154,22 @@ itUnless(sandboxed, noPosixShell)(
         ],
         { ...options, cwd }
       );
-      assert.match(
-        execFileSync(
-          join(cwd, 'node_modules', '.bin', 'example-package-name'),
-          ['--help'],
-          options
+      assert.equal(
+        existsSync(join(cwd, 'node_modules', '.bin', 'example-package-name')),
+        false
+      );
+      assert.equal(
+        existsSync(
+          join(
+            cwd,
+            'node_modules',
+            '@link-assistant',
+            'local-mind',
+            'bin',
+            'example-package-name.js'
+          )
         ),
-        /Usage: example-package-name/
+        false
       );
       const cli = join(cwd, 'node_modules', '.bin', 'local-mind');
       const adapter = join(
