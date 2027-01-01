@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.0
+
+### Minor Changes
+
+- 12631bf: Add the local-mind CLI to launch Strata, llama.cpp, vLLM and Ollama with shared terminal options, Links Notation configuration and Strata reasoning loop recovery.
+
 ## 0.11.31
 
 ### Patch Changes
