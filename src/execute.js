@@ -1,4 +1,5 @@
 import { command } from 'command-stream/process-runner';
+import { strataTerminal } from './strata-terminal.js';
 import { launchStrata } from './strata.js';
 
 async function run(file, args, env, capture = false) {
@@ -27,8 +28,13 @@ async function run(file, args, env, capture = false) {
   }
 }
 
-async function strataJson(args) {
-  const result = await run('strata', args, {}, true);
+async function strataJson(terminal, args) {
+  const result = await run(
+    terminal.file,
+    [...terminal.args, ...args],
+    {},
+    true
+  );
   const output = await result.text();
   let response;
   try {
@@ -59,7 +65,8 @@ export async function execute(launch) {
   if (launch.recovery === undefined) {
     return (await run(launch.file, launch.args, launch.env)).exitCode;
   }
-  const urls = await launchStrata(launch, strataJson);
+  const terminal = strataTerminal(launch.recovery);
+  const urls = await launchStrata(launch, (args) => strataJson(terminal, args));
   console.log(
     `Strata is serving at ${urls.join(', ')} (reasoning_loop_recovery=${launch.recovery})`
   );

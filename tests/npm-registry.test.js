@@ -157,6 +157,15 @@ itUnless(sandboxed, noPosixShell)(
         /Usage: example-package-name/
       );
       const cli = join(cwd, 'node_modules', '.bin', 'local-mind');
+      const adapter = join(
+        cwd,
+        'node_modules',
+        '@link-assistant',
+        'local-mind',
+        'src',
+        'strata-launch.py'
+      );
+      assert.ok(readFileSync(adapter).length > 0);
       assert.match(execFileSync(cli, ['--help'], options), /Usage: local-mind/);
       assert.equal(
         JSON.parse(

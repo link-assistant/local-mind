@@ -14,7 +14,7 @@ if (!args.length || args.includes('--help') || args.includes('-h')) {
   --access local|lan     Loopback by default. Strata also accepts tailscale or cloudflare.
   --family NAME          Strata model family
   --reasoning-loop-recovery off|false|true|stop|recover
-                         Strata only. May restart the newly launched server.
+                         Strata only. Applied before startup.
   --restart              Allow Strata to restart an existing server
   --yes --no-tui         Defaults for terminal and SSH
   -c, --config FILE      Links Notation settings (CLI overrides file)

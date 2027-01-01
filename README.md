@@ -56,9 +56,13 @@ local-mind launch strata -c examples/strata.lino --port 9933 --dry-run
 
 ### How Strata applies recovery
 
-Use a recent Strata Terminal with JSON launch output and `runtime restart --plan` supporting source migration. Strata reads this option at server startup. Local Mind launches the model, checks the runtime plan, then updates the private `launch/<name>.json` and restarts the new server if needed. The initial server can briefly serve with its original settings. Wait for the success message before sending requests. A failed restart can leave the original server running. Inspect it with `strata launch --status`.
+For explicit recovery, use a recent Strata Terminal distribution with its Python launch modules and JSON runtime plans. Local Mind follows the `strata` symlink on PATH. For a custom install, set `LOCAL_MIND_STRATA_ROOT` to the directory containing `strata.py` and `strata_cli`. It uses `STRATA_PYTHON` if set, then the bundled interpreter or a system Python 3.10+ for source checkouts.
 
-Changing a reused server requires `--restart`, which allows Strata to interrupt requests. The launcher checks the profile, instance, owner and file digest before applying the change. It leaves the installed model and global defaults alone. Repeat the option on subsequent launches because Strata rebuilds its launch file.
+On first start a small adapter runs inside the Terminal CLI process. It adds the typed value while Strata builds the exact model and context config and verifies it before starting the server. No client can reach a preliminary server with default recovery. The adapter leaves Strata's installed code unchanged. Without the flag, Local Mind runs the native command directly and leaves all config keys to Strata. Repeat the option when you need it on subsequent launches because Strata rebuilds its launch file.
+
+Changing recovery on a reused server requires `--restart`, which can interrupt requests. Local Mind checks the runtime profile, instance, owner and config digest before updating only its private `launch/<name>.json`. It waits for Strata to confirm readiness before reporting success. A failed restart can leave the original server running. Inspect it with `strata launch --status`.
+
+**Reasoning effort matters.** For Qwen4, the `recover` retry that switches to low effort targets `high` and `xhigh` instructions in the first system message. With `effort_position: "end"`, the requested effort can be in a later message, so that rule need not match the request's effort. In the [examined Strata version](dev/log/issues/1/pulls/2/README.md), when there is no eligible instruction to swap, Strata can end thinking and let the model answer. With `stop`, it ends the turn immediately upon loop detection.
 
 ## Development
 

@@ -76,7 +76,12 @@ export async function launchStrata({ args, recovery }, run) {
     typeof value === 'number' ? JSON.rawJSON(context.source) : value
   );
   if (config.reasoning_loop_recovery !== recovery) {
-    if (launch.reused !== false && !args.includes('--restart')) {
+    if (launch.reused !== true) {
+      throw new Error(
+        'Strata did not start with the requested recovery setting'
+      );
+    }
+    if (!args.includes('--restart')) {
       throw new Error(
         'Recovery change requires restarting a running server. Pass --restart to drain it.'
       );

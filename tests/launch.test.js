@@ -6,6 +6,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  symlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,12 +38,12 @@ const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'local-mind-'));
   mkdirSync(join(dir, 'launch'));
-  const path = join(dir, 'launch', 'model.json');
+  const path = join(dir, 'launch', 'gsq-rco-iq3_xxs-192k.json');
   const original =
     '{"port":9932,"args":["--max-context","196608"],"seed":9007199254740993}';
   writeFileSync(path, original);
   const launch = {
-    profile: 'launch-model',
+    profile: 'launch-gsq-rco-iq3_xxs-192k',
     reused: false,
     urls: ['http://127.0.0.1:9932'],
   };
@@ -170,10 +171,11 @@ describe('Strata server configuration', () => {
   ]) {
     it(`applies ${input} to the private run config before a guarded restart`, async () => {
       const { path, original, launch, plan, cleanup } = fixture();
+      launch.reused = true;
       const calls = [];
       try {
         const urls = await launchStrata(
-          parseLaunch([...issue, recovery, input]).launch,
+          parseLaunch([...issue, recovery, input, '--restart']).launch,
           async (args) => {
             calls.push(args);
             return [launch, plan, { restarted: true, state: 'ready' }][
@@ -248,6 +250,7 @@ describe('Strata server configuration', () => {
   it('leaves concurrent edits intact if Strata rejects a restart', async () => {
     const { launch, plan, path, cleanup } = fixture();
     try {
+      launch.reused = true;
       const responses = [launch, plan];
       const run = async () => {
         if (responses.length) {
@@ -256,7 +259,13 @@ describe('Strata server configuration', () => {
         writeFileSync(path, '{"port":9933}');
         throw new Error('source_changed_after_preview');
       };
-      await assert.rejects(launchStrata(example(), run), /config changed/);
+      await assert.rejects(
+        launchStrata(
+          parse('strata', '-c', 'examples/strata.lino', '--restart'),
+          run
+        ),
+        /config changed/
+      );
       assert.equal(readFileSync(path, 'utf8'), '{"port":9933}');
     } finally {
       cleanup();
@@ -282,6 +291,29 @@ describe('Strata server configuration', () => {
       cleanup();
     }
   });
+});
+
+it('rejects a mismatched profile source even on an approved restart', async () => {
+  const { dir, launch, plan, original, cleanup } = fixture();
+  try {
+    launch.reused = true;
+    const request = parse('strata', '-c', 'examples/strata.lino', '--restart');
+    for (const name of [
+      'gsq-rco-iq3_xxs-32k.json',
+      'gsq-rco-iq3_xxs-192k.tune.json',
+    ]) {
+      const other = join(dir, 'launch', name);
+      writeFileSync(other, original);
+      const responses = [launch, { ...plan, current_source_config: other }];
+      await assert.rejects(
+        launchStrata(request, async () => responses.shift()),
+        /unchanged, ready Strata launch config/
+      );
+      assert.equal(readFileSync(other, 'utf8'), original);
+    }
+  } finally {
+    cleanup();
+  }
 });
 
 itUnless(sandboxed, noPosixShell)(
@@ -313,56 +345,125 @@ itUnless(sandboxed, noPosixShell)(
 );
 
 itUnless(sandboxed, noPosixShell)(
-  'launches the issue command through a Strata executable and reports the serving address',
+  'applies recovery before the first start and confines writes to the exact profile',
   () => {
     const { dir, path, launch, plan, cleanup } = fixture();
     try {
-      const executable = join(dir, 'strata');
+      const bin = join(dir, 'bin');
+      const cli = join(dir, 'strata_cli');
+      mkdirSync(bin);
+      mkdirSync(join(cli, 'launch'), { recursive: true });
+      const executable = join(bin, 'strata');
+      writeFileSync(executable, '#!/bin/sh\necho "native $*"\n', {
+        mode: 0o700,
+      });
+      symlinkSync(executable, join(dir, 'strata'));
+      writeFileSync(join(dir, 'strata.py'), '');
+      const neighbors = [
+        'gsq-rco-iq3_xxs-192k.tune.json',
+        'gsq-rco-iq3_xxs-32k.json',
+        'other-192k.json',
+      ].map((name) => join(dir, 'launch', name));
+      for (const neighbor of neighbors) {
+        writeFileSync(neighbor, '{"reasoning_loop_recovery":"stop"}');
+      }
+      // Minimal Terminal doubles expose the setting at the first possible
+      // client request. This start must never need a corrective restart.
+      writeFileSync(
+        join(cli, 'launch', 'runner.py'),
+        `
+import json, os
+from pathlib import Path
+launch_dir = lambda: Path(os.environ["TARGET"]).parent
+read_config = lambda path: json.loads(path.read_text())
+derive_config = lambda: {"port": 9932}
+class LaunchError(Exception):
+    pass
+class Runner:
+    name = "gsq-rco-iq3_xxs-192k"
+    config_path = launch_dir() / (name + ".json")
+    def start(self):
+        (launch_dir() / "first").write_text(self.config_path.read_text())
+`
+      );
+      writeFileSync(
+        join(cli, 'cli.py'),
+        `
+import hashlib, json, os
+from strata_cli.launch import runner
+
+def main(args):
+    r = runner.Runner()
+    if args[:2] == ["launch", "--family"]:
+        assert "--yes" in args and "--no-tui" in args
+        config = runner.derive_config()
+        if os.environ.get("STALE"):
+            config.pop("reasoning_loop_recovery", None)
+        r.config_path.write_text(json.dumps(config))
+        try:
+            r.start()
+        except runner.LaunchError:
+            print(json.dumps({"ok": False, "error": {"message": "Unavailable model"}}))
+            return 6
+        print(os.environ["LAUNCH"])
+    elif args[:2] == ["runtime", "restart"] and args[-1] == "--plan":
+        plan = json.loads(os.environ["PLAN"])
+        plan["current_source_sha256"] = hashlib.sha256(r.config_path.read_bytes()).hexdigest()
+        print(json.dumps(plan))
+    else:
+        return 5
+`
+      );
       const env = {
         ...process.env,
         PATH: dir + delimiter + process.env.PATH,
+        TARGET: path,
         LAUNCH: JSON.stringify({ ok: true, ...launch }),
         PLAN: JSON.stringify({ ok: true, ...plan }),
       };
-      writeFileSync(
-        executable,
-        `#!/bin/sh
-case "$1 $2" in
-  "launch --family") echo "$LAUNCH" ;;
-  "runtime restart")
-    case "$7" in
-      --plan) echo "$PLAN" ;;
-      --allow-source-migration) echo '{"ok":true,"restarted":true,"state":"ready"}' ;;
-      *) exit 4 ;;
-    esac ;;
-  *) exit 5 ;;
-esac
-`,
-        { mode: 0o700 }
-      );
-      const run = () =>
+      delete env.LOCAL_MIND_STRATA_ROOT;
+      const run = (...args) =>
         spawnSync(
           globalThis.Bun ? 'bun' : 'node',
-          ['bin/local-mind.js', ...issue, recovery, 'recover'],
+          ['bin/local-mind.js', ...issue, ...args],
           { env, encoding: 'utf8' }
         );
-      const result = run();
-      assert.equal(result.status, 0, result.stderr);
-      assert.ok(result.stdout.includes(launch.urls[0]));
-      assert.equal(
-        JSON.parse(readFileSync(path)).reasoning_loop_recovery,
-        'recover'
-      );
-      writeFileSync(
-        executable,
-        `#!/bin/sh
-echo '{"ok":false,"error":{"message":"Unavailable model"}}'
-exit 6
-`
-      );
-      const failure = run();
+      const first = join(dir, 'launch', 'first');
+      for (const [mode, expected] of [
+        ['recover', 'recover'],
+        ['stop', 'stop'],
+        ['false', false],
+      ]) {
+        const result = run(recovery, mode);
+        assert.equal(result.status, 0, result.stderr);
+        assert.ok(result.stdout.includes(launch.urls[0]));
+        assert.equal(
+          JSON.parse(readFileSync(first)).reasoning_loop_recovery,
+          expected
+        );
+        assert.equal(
+          JSON.parse(readFileSync(path)).reasoning_loop_recovery,
+          expected
+        );
+      }
+      const before = readFileSync(path, 'utf8');
+      const omitted = run();
+      assert.equal(omitted.status, 0, omitted.stderr);
+      assert.match(omitted.stdout, /^native launch .*--yes --no-tui/);
+      assert.equal(readFileSync(path, 'utf8'), before);
+      for (const neighbor of neighbors) {
+        assert.equal(
+          readFileSync(neighbor, 'utf8'),
+          '{"reasoning_loop_recovery":"stop"}'
+        );
+      }
+      rmSync(first);
+      env.STALE = '1';
+      const failure = run(recovery, 'recover');
       assert.equal(failure.status, 6);
       assert.match(failure.stderr, /Unavailable model/);
+      assert.equal(failure.stdout, '');
+      assert.throws(() => readFileSync(first), /ENOENT/);
     } finally {
       cleanup();
     }
