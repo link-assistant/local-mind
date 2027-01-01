@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { once } from 'node:events';
+import { createServer } from 'node:net';
+import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import {
   mkdirSync,
@@ -329,11 +331,19 @@ itUnless(sandboxed, noPosixShell)(
       const model = 'test $(echo unsafe); x.gguf';
       const args = ['launch', 'llama.cpp', '--model', model];
       const result = spawnSync('node', ['bin/local-mind.js', ...args], {
-        env: { ...process.env, PATH: dir + delimiter + process.env.PATH },
+        env: {
+          ...process.env,
+          PATH: dir + delimiter + process.env.PATH,
+          LOCAL_MIND_DEBUG: '',
+        },
         encoding: 'utf8',
       });
       assert.equal(result.status, 23, result.stderr);
-      assert.equal(result.stderr.trim(), 'failed');
+      assert.match(
+        result.stderr,
+        /plan +llama-server .*\n.*run +\$ llama-server .*\nfailed\n.*exit +23/
+      );
+      assert.doesNotMatch(result.stderr, /debug /);
       assert.deepEqual(
         result.stdout.trim().split('\n'),
         parseLaunch(args).launch.args
@@ -345,33 +355,76 @@ itUnless(sandboxed, noPosixShell)(
 );
 
 itUnless(sandboxed, noPosixShell)(
-  'applies recovery before the first start and confines writes to the exact profile',
+  'shows only launch overrides and keeps dry runs machine readable',
   () => {
-    const { dir, path, launch, plan, cleanup } = fixture();
+    const { dir, cleanup } = fixture();
     try {
-      const bin = join(dir, 'bin');
-      const cli = join(dir, 'strata_cli');
-      mkdirSync(bin);
-      mkdirSync(join(cli, 'launch'), { recursive: true });
-      const executable = join(bin, 'strata');
-      writeFileSync(executable, '#!/bin/sh\necho "native $*"\n', {
-        mode: 0o700,
-      });
-      symlinkSync(executable, join(dir, 'strata'));
-      writeFileSync(join(dir, 'strata.py'), '');
-      const neighbors = [
-        'gsq-rco-iq3_xxs-192k.tune.json',
-        'gsq-rco-iq3_xxs-32k.json',
-        'other-192k.json',
-      ].map((name) => join(dir, 'launch', name));
-      for (const neighbor of neighbors) {
-        writeFileSync(neighbor, '{"reasoning_loop_recovery":"stop"}');
-      }
-      // Minimal Terminal doubles expose the setting at the first possible
-      // client request. This start must never need a corrective restart.
       writeFileSync(
-        join(cli, 'launch', 'runner.py'),
-        `
+        join(dir, 'ollama'),
+        '#!/bin/sh\necho "$OLLAMA_HOST $OLLAMA_CONTEXT_LENGTH"\n',
+        { mode: 0o700 }
+      );
+      const env = {
+        ...process.env,
+        PATH: dir + delimiter + process.env.PATH,
+        LOCAL_MIND_DEBUG: '1',
+        UNRELATED: 'hidden-environment-value',
+      };
+      const args = [
+        'bin/local-mind.js',
+        'launch',
+        'ollama',
+        '--context',
+        '8192',
+      ];
+      const options = { env, encoding: 'utf8' };
+      const dry = spawnSync(
+        'node',
+        [...args, '--dry-run', '--verbose'],
+        options
+      );
+      assert.equal(dry.status, 0);
+      assert.equal(dry.stderr, '');
+      assert.equal(JSON.parse(dry.stdout).file, 'ollama');
+      const result = spawnSync('node', args, options);
+      assert.equal(result.status, 0, result.stderr);
+      assert.match(
+        result.stderr,
+        /run +\$ OLLAMA_HOST=127\.0\.0\.1:11434 OLLAMA_CONTEXT_LENGTH=8192 ollama serve/
+      );
+      assert.match(result.stderr, /debug +stdin closed/);
+      assert.doesNotMatch(result.stderr, /hidden-environment-value/);
+      assert.equal(result.stdout.trim(), '127.0.0.1:11434 8192');
+    } finally {
+      cleanup();
+    }
+  }
+);
+
+function installTerminal({ dir, path, launch, plan }) {
+  const bin = join(dir, 'bin');
+  const cli = join(dir, 'strata_cli');
+  mkdirSync(bin);
+  mkdirSync(join(cli, 'launch'), { recursive: true });
+  const executable = join(bin, 'strata');
+  writeFileSync(executable, '#!/bin/sh\necho "native $*"\n', {
+    mode: 0o700,
+  });
+  symlinkSync(executable, join(dir, 'strata'));
+  writeFileSync(join(dir, 'strata.py'), '');
+  const neighbors = [
+    'gsq-rco-iq3_xxs-192k.tune.json',
+    'gsq-rco-iq3_xxs-32k.json',
+    'other-192k.json',
+  ].map((name) => join(dir, 'launch', name));
+  for (const neighbor of neighbors) {
+    writeFileSync(neighbor, '{"reasoning_loop_recovery":"stop"}');
+  }
+  // Minimal Terminal doubles expose the setting at the first possible
+  // client request. This start must never need a corrective restart.
+  writeFileSync(
+    join(cli, 'launch', 'runner.py'),
+    `
 import json, os
 from pathlib import Path
 launch_dir = lambda: Path(os.environ["TARGET"]).parent
@@ -380,15 +433,17 @@ derive_config = lambda: {"port": 9932}
 class LaunchError(Exception):
     pass
 class Runner:
+    def emit(self, *args):
+        pass
     name = "gsq-rco-iq3_xxs-192k"
     config_path = launch_dir() / (name + ".json")
     def start(self):
         (launch_dir() / "first").write_text(self.config_path.read_text())
 `
-      );
-      writeFileSync(
-        join(cli, 'cli.py'),
-        `
+  );
+  writeFileSync(
+    join(cli, 'cli.py'),
+    `
 import hashlib, json, os
 from strata_cli.launch import runner
 
@@ -396,6 +451,11 @@ def main(args):
     r = runner.Runner()
     if args[:2] == ["launch", "--family"]:
         assert "--yes" in args and "--no-tui" in args
+        r.emit("model", "Loading test model", 25)
+        if os.environ.get("WAIT_FOR_SIGNAL"):
+            import time
+            time.sleep(5)
+            return 8
         config = runner.derive_config()
         if os.environ.get("STALE"):
             config.pop("reasoning_loop_recovery", None)
@@ -405,6 +465,7 @@ def main(args):
         except runner.LaunchError:
             print(json.dumps({"ok": False, "error": {"message": "Unavailable model"}}))
             return 6
+        r.emit("access", "Ready: premature", 100)
         print(os.environ["LAUNCH"])
     elif args[:2] == ["runtime", "restart"] and args[-1] == "--plan":
         plan = json.loads(os.environ["PLAN"])
@@ -413,21 +474,84 @@ def main(args):
     else:
         return 5
 `
+  );
+  const env = {
+    ...process.env,
+    PATH: dir + delimiter + process.env.PATH,
+    LOCAL_MIND_STRATA_ROOT: '',
+    STRATA_PYTHON: '',
+    STALE: '',
+    LOCAL_MIND_DEBUG: '',
+    WAIT_FOR_SIGNAL: '',
+    TARGET: path,
+    LAUNCH: JSON.stringify({ ok: true, ...launch }),
+    PLAN: JSON.stringify({ ok: true, ...plan }),
+  };
+  return { neighbors, env };
+}
+
+itUnless(sandboxed, noPosixShell)(
+  'shows progress before completion and handles Ctrl+C without parsing an interrupted response',
+  async () => {
+    const files = fixture();
+    try {
+      const { env } = installTerminal(files);
+      const child = spawn(
+        'node',
+        [
+          'bin/local-mind.js',
+          ...issue,
+          recovery,
+          'recover',
+          '--yes',
+          '--no-tui',
+        ],
+        {
+          env: { ...env, WAIT_FOR_SIGNAL: '1' },
+        }
       );
-      const env = {
-        ...process.env,
-        PATH: dir + delimiter + process.env.PATH,
-        LOCAL_MIND_STRATA_ROOT: '',
-        STRATA_PYTHON: '',
-        STALE: '',
-        TARGET: path,
-        LAUNCH: JSON.stringify({ ok: true, ...launch }),
-        PLAN: JSON.stringify({ ok: true, ...plan }),
-      };
+      let stderr = '';
+      let sent = false;
+      child.stderr.on('data', (data) => {
+        stderr += data;
+        if (!sent && stderr.includes('Loading test model')) {
+          sent = child.kill('SIGINT');
+        }
+      });
+      const [code] = await once(child, 'close');
+      assert.equal(code, 130, stderr);
+      assert.ok(sent);
+      assert.match(stderr, /model 25% +Loading test model/);
+      assert.match(stderr, /Forwarding SIGINT/);
+      assert.doesNotMatch(
+        stderr,
+        /Expected JSON|returned .*JSON|runtime restart --profile/
+      );
+    } finally {
+      files.cleanup();
+    }
+  }
+);
+
+itUnless(sandboxed, noPosixShell)(
+  'applies recovery before the first start and confines writes to the exact profile',
+  async () => {
+    const files = fixture();
+    const { dir, path, launch, cleanup } = files;
+    const server = createServer((socket) => socket.destroy());
+    try {
+      server.listen(0, '127.0.0.1');
+      await once(server, 'listening');
+      const { port } = server.address();
+      launch.urls = [`http://127.0.0.1:${port}`];
+      const { neighbors, env } = installTerminal(files);
+      const argv = issue.map((value) =>
+        value === '9932' ? String(port) : value
+      );
       const run = (...args) =>
         spawnSync(
           globalThis.Bun ? 'bun' : 'node',
-          ['bin/local-mind.js', ...issue, ...args],
+          ['bin/local-mind.js', ...argv, ...args],
           { env, encoding: 'utf8' }
         );
       const first = join(dir, 'launch', 'first');
@@ -436,7 +560,16 @@ def main(args):
         ['stop', 'stop'],
         ['false', false],
       ]) {
-        const result = run(recovery, mode);
+        const result = run(recovery, mode, '--verbose');
+        assert.match(result.stderr, /plan +strata launch/);
+        assert.match(result.stderr, /run +.*strata-launch.py/);
+        assert.match(result.stderr, /runtime restart --profile .*--plan/);
+        assert.match(result.stderr, /debug +Verified recovery/);
+        assert.match(result.stderr, /check +Connecting to/);
+        assert.doesNotMatch(
+          result.stderr,
+          /current_server_argv|current_owner_id/
+        );
         assert.equal(result.status, 0, result.stderr);
         assert.ok(result.stdout.includes(launch.urls[0]));
         assert.equal(
@@ -459,6 +592,12 @@ def main(args):
           '{"reasoning_loop_recovery":"stop"}'
         );
       }
+      await new Promise((resolve) => server.close(resolve));
+      const refused = run(recovery, 'recover');
+      assert.equal(refused.status, 1, refused.stderr);
+      assert.match(refused.stderr, /Cannot connect .*ECONNREFUSED/);
+      assert.equal(refused.stdout, '');
+      assert.doesNotMatch(refused.stderr, /Ready: premature/);
       rmSync(first);
       env.STALE = '1';
       const failure = run(recovery, 'recover');
@@ -466,7 +605,15 @@ def main(args):
       assert.match(failure.stderr, /Unavailable model/);
       assert.equal(failure.stdout, '');
       assert.throws(() => readFileSync(first), /ENOENT/);
+      env.STALE = '';
+      env.LAUNCH = 'not a JSON response';
+      const malformed = run(recovery, 'stop');
+      assert.equal(malformed.status, 1);
+      assert.match(malformed.stderr, /invalid JSON .*--verbose/);
     } finally {
+      if (server.listening) {
+        server.close();
+      }
       cleanup();
     }
   }

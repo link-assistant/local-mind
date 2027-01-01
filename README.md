@@ -32,6 +32,24 @@ local-mind launch ollama --port 11434 --context 8192
 | vLLM      | `vllm serve`    | `--model` model ID or directory                                 |
 | Ollama    | `ollama serve`  | Select the model in each API request. Omit `--model` at launch. |
 
+## Following a launch
+
+A real launch writes a timeline to stderr, including over SSH or from a script. The plan shows the backend options. Each `run` line shows the executable, arguments and environment overrides that Local Mind passes to command-stream. The display quotes unusual filenames for readability. Local Mind passes them directly as arguments. Foreground servers keep their own stdout and stderr. A dry run still writes just JSON to stdout.
+
+With explicit Strata recovery, expect a Python adapter command followed by Strata progress and a read-only `runtime restart --plan` check. For example, part of a launch might look like this.
+
+```text
+│ engine  Checking the engine for this computer…
+│ model 20%  Preparing test model
+│ config  Writing this launch's settings…
+```
+
+The adapter sends progress to stderr while reserving stdout for Strata's JSON. Local Mind shows status and notices, keeps private runtime plans out of the transcript and checks that the advertised loopback port accepts a connection before printing the serving URL. This checks connectivity and Strata's ready state. It does not run an inference request. Without recovery the native Strata CLI owns its output and readiness checks.
+
+If a launch takes time, the timeline reports elapsed time every 15 seconds while waiting for a Strata JSON response. A first launch can download tens of gigabytes and tune the model before it listens. Check `strata launch --status` and `strata logs --follow` in another terminal. Ctrl+C stops the current command with status 130. Check the status of any background service separately.
+
+For diagnostics, add `--verbose` or set `LOCAL_MIND_DEBUG=1`. This includes stream settings, interpreter and Terminal versions for recovery, response sizes and a Python stack trace after a minute in a slow adapter stage. To save a trace, run `./strata_launch.sh 2>launch.txt` with that setting. Review paths, model identifiers and backend messages before sharing the file.
+
 ## Configuration
 
 Use `--config FILE` or `-c FILE` for a Links Notation file like [examples/strata.lino](examples/strata.lino). Supply one value per key and quote paths containing spaces. CLI settings override file settings. The launcher reads only the file you select.

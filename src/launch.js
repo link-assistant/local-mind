@@ -171,6 +171,7 @@ export function parseLaunch(args) {
       ...options,
       config: { ...string, short: 'c' },
       'dry-run': flag,
+      verbose: flag,
       yes: flag,
       'no-tui': flag,
     },
@@ -186,5 +187,9 @@ export function parseLaunch(args) {
     argv: values,
     configuration: readOptions(values.config),
   });
-  return { dryRun: values['dry-run'], launch: plan(backend, settings) };
+  return {
+    verbose: values.verbose || process.env.LOCAL_MIND_DEBUG === '1',
+    dryRun: values['dry-run'],
+    launch: plan(backend, settings),
+  };
 }

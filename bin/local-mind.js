@@ -18,6 +18,7 @@ if (!args.length || args.includes('--help') || args.includes('-h')) {
   --restart              Allow Strata to restart an existing server
   --yes --no-tui         Defaults for terminal and SSH
   -c, --config FILE      Links Notation settings (CLI overrides file)
+  --verbose              Trace launch steps and Strata adapter details to stderr
   --dry-run              Print a JSON launch plan without executing
   -v, --version          Print the package version
   -h, --help             Show this help`);
@@ -29,11 +30,11 @@ if (!args.length || args.includes('--help') || args.includes('-h')) {
   );
 } else {
   try {
-    const { dryRun, launch } = parseLaunch(args);
+    const { dryRun, launch, verbose } = parseLaunch(args);
     if (dryRun) {
       console.log(JSON.stringify(launch, null, 2));
     } else {
-      process.exitCode = await execute(launch);
+      process.exitCode = await execute(launch, verbose);
     }
   } catch (error) {
     console.error(`local-mind: ${error.message}`);

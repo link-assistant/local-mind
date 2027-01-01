@@ -20,7 +20,7 @@ function terminalRoot() {
   return undefined;
 }
 
-export function strataTerminal(recovery) {
+export function strataTerminal(recovery, verbose) {
   const root = terminalRoot();
   if (
     !root ||
@@ -40,6 +40,7 @@ export function strataTerminal(recovery) {
     (windows ? 'python' : 'python3');
   return {
     file,
-    args: ['-I', '-X', 'utf8', adapter, root, JSON.stringify(recovery)],
+    env: verbose ? { LOCAL_MIND_DEBUG: '1' } : {},
+    args: ['-I', '-u', '-X', 'utf8', adapter, root, JSON.stringify(recovery)],
   };
 }
