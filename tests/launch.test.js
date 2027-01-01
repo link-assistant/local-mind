@@ -513,6 +513,10 @@ def main(args):
         return 5
 `
   );
+  const runtimeDir = join(bin, 'python', 'bin');
+  mkdirSync(runtimeDir, { recursive: true });
+  const bundled = join(runtimeDir, 'python');
+  writeFileSync(bundled, '#!/bin/sh\nexec python3 "$@"\n', { mode: 0o700 });
   const env = {
     ...process.env,
     PATH: dir + delimiter + process.env.PATH,
@@ -525,7 +529,7 @@ def main(args):
     LAUNCH: JSON.stringify({ ok: true, ...launch }),
     PLAN: JSON.stringify({ ok: true, ...plan }),
   };
-  return { neighbors, env };
+  return { neighbors, env, bundled };
 }
 
 itUnless(sandboxed, noPosixShell)(
@@ -583,11 +587,7 @@ itUnless(sandboxed, noPosixShell)(
       await once(server, 'listening');
       const { port } = server.address();
       launch.urls = [`http://127.0.0.1:${port}`];
-      const { neighbors, env } = installTerminal(files);
-      const runtimeDir = join(dir, 'bin', 'python', 'bin');
-      mkdirSync(runtimeDir, { recursive: true });
-      const bundled = join(runtimeDir, 'python');
-      writeFileSync(bundled, '#!/bin/sh\nexec python3 "$@"\n', { mode: 0o700 });
+      const { neighbors, env, bundled } = installTerminal(files);
       const argv = issue.map((value) =>
         value === '9932' ? String(port) : value
       );
