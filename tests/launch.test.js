@@ -417,11 +417,13 @@ def main(args):
       const env = {
         ...process.env,
         PATH: dir + delimiter + process.env.PATH,
+        LOCAL_MIND_STRATA_ROOT: '',
+        STRATA_PYTHON: '',
+        STALE: '',
         TARGET: path,
         LAUNCH: JSON.stringify({ ok: true, ...launch }),
         PLAN: JSON.stringify({ ok: true, ...plan }),
       };
-      delete env.LOCAL_MIND_STRATA_ROOT;
       const run = (...args) =>
         spawnSync(
           globalThis.Bun ? 'bun' : 'node',
