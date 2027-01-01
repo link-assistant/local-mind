@@ -1,0 +1,102 @@
+{"profile": "launch-gsq-rco-iq3_xxs-192k", "starts": 1, "recovery": "recover"}
+│ +0.00s plan   strata launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS --port 42809 --context 196608 --access local --yes --no-tui --output json
+│ +0.00s plan   Set reasoning_loop_recovery=recover before start, then inspect strata runtime restart --plan and check the listener.
+│ +0.00s debug  stdin closed, stdout JSON, stderr inherited
+│ session   560ef46e-bd6b-476a-a9bd-578d113210ab
+│ start     2027-01-01T23:51:04.922Z
+│
+$ LOCAL_MIND_DEBUG=1 <checkout>/experiments/strata-runtime.py -I -u -X utf8 <checkout>/src/strata-launch.py <terminal> "\"recover\"" launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS --port 42809 --context 196608 --access local --yes --no-tui --output json
+
+│ debug  Strata 0.2.29 with Python 3.12.3
+│ engine 100%  Using the Terminal test engine
+│ model 100%  Using the Terminal test tokenizer
+│ config  Writing this launch's settings…
+│ config 100%  Settings are saved.
+│ debug  Verified recovery before starting gsq-rco-iq3_xxs-192k.json
+│ start  Starting the engine and loading the model. The first start can take a few minutes.
+│ start  Loading the model… 1 s
+
+✓
+│ finish    2027-01-01T23:51:07.334Z
+│ duration  2.412s
+│ exit      0
+│
+│ session   560ef46e-bd6b-476a-a9bd-578d113210ab
+│ +2.42s debug  Received 261 bytes from Strata
+│ +2.42s result {"profile":"launch-gsq-rco-iq3_xxs-192k","reused":false,"tuned":null}
+│ +2.42s notice Qwen Qwen4-35B-A3B GSQ-RCO-IQ3_XXS: may run slower.
+│ +2.42s debug  stdin closed, stdout JSON, stderr inherited
+│ session   d969d709-2efd-4dec-9ba6-123bf4b36715
+│ start     2027-01-01T23:51:07.336Z
+│
+$ LOCAL_MIND_DEBUG=1 <checkout>/experiments/strata-runtime.py -I -u -X utf8 <checkout>/src/strata-launch.py <terminal> "\"recover\"" runtime restart --profile launch-gsq-rco-iq3_xxs-192k --output json --plan
+
+│ debug  Strata 0.2.29 with Python 3.12.3
+
+✓
+│ finish    2027-01-01T23:51:07.722Z
+│ duration  0.386s
+│ exit      0
+│
+│ session   d969d709-2efd-4dec-9ba6-123bf4b36715
+│ +2.80s debug  Received 1218 bytes from Strata
+│ +2.80s result {"profile":"launch-gsq-rco-iq3_xxs-192k","state":"ready","changed":false}
+│ +2.81s check  Connecting to http://127.0.0.1:42809
+Strata is serving at http://127.0.0.1:42809 (reasoning_loop_recovery=recover)
+GET /v1/models 200
+│ +0.00s plan   strata launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS --port 42809 --context 196608 --access local --yes --no-tui --restart --output json
+│ +0.00s plan   Set reasoning_loop_recovery=stop before start, then inspect strata runtime restart --plan and check the listener.
+│ +0.00s plan   Allow Strata to replace conflicting settings. Restart a reused server if recovery differs.
+│ +0.00s debug  stdin closed, stdout JSON, stderr inherited
+│ session   d52e9873-2041-42f1-b4c8-e6bf44550741
+│ start     2027-01-01T23:51:07.797Z
+│
+$ LOCAL_MIND_DEBUG=1 <checkout>/experiments/strata-runtime.py -I -u -X utf8 <checkout>/src/strata-launch.py <terminal> "\"stop\"" launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS --port 42809 --context 196608 --access local --yes --no-tui --restart --output json
+
+│ debug  Strata 0.2.29 with Python 3.12.3
+
+✓
+│ finish    2027-01-01T23:51:08.145Z
+│ duration  0.348s
+│ exit      0
+│
+│ session   d52e9873-2041-42f1-b4c8-e6bf44550741
+│ +0.35s debug  Received 260 bytes from Strata
+│ +0.35s result {"profile":"launch-gsq-rco-iq3_xxs-192k","reused":true,"tuned":null}
+│ +0.35s notice Qwen Qwen4-35B-A3B GSQ-RCO-IQ3_XXS: may run slower.
+│ +0.35s debug  stdin closed, stdout JSON, stderr inherited
+│ session   74d8cbc7-588d-4c7e-bea8-c12bc6e193ee
+│ start     2027-01-01T23:51:08.148Z
+│
+$ LOCAL_MIND_DEBUG=1 <checkout>/experiments/strata-runtime.py -I -u -X utf8 <checkout>/src/strata-launch.py <terminal> "\"stop\"" runtime restart --profile launch-gsq-rco-iq3_xxs-192k --output json --plan
+
+│ debug  Strata 0.2.29 with Python 3.12.3
+
+✓
+│ finish    2027-01-01T23:51:08.357Z
+│ duration  0.209s
+│ exit      0
+│
+│ session   74d8cbc7-588d-4c7e-bea8-c12bc6e193ee
+│ +0.56s debug  Received 1218 bytes from Strata
+│ +0.56s result {"profile":"launch-gsq-rco-iq3_xxs-192k","state":"ready","changed":false}
+│ +0.56s update Applying recovery to reused profile launch-gsq-rco-iq3_xxs-192k
+│ +0.56s debug  stdin closed, stdout JSON, stderr inherited
+│ session   63b3f0ff-63e2-49b1-b4a8-0e9d25d4d882
+│ start     2027-01-01T23:51:08.359Z
+│
+$ LOCAL_MIND_DEBUG=1 <checkout>/experiments/strata-runtime.py -I -u -X utf8 <checkout>/src/strata-launch.py <terminal> "\"stop\"" runtime restart --profile launch-gsq-rco-iq3_xxs-192k --output json --allow-source-migration --if-source-sha256 <guard> --if-profile-revision <guard> --if-owner-id <guard> --if-instance-id <guard>
+
+│ debug  Strata 0.2.29 with Python 3.12.3
+
+✓
+│ finish    2027-01-01T23:51:09.487Z
+│ duration  1.128s
+│ exit      0
+│
+│ session   63b3f0ff-63e2-49b1-b4a8-0e9d25d4d882
+│ +1.69s debug  Received 706 bytes from Strata
+│ +1.69s result {"profile":"launch-gsq-rco-iq3_xxs-192k","state":"ready","restarted":true}
+│ +1.69s check  Connecting to http://127.0.0.1:42809
+Strata is serving at http://127.0.0.1:42809 (reasoning_loop_recovery=stop)
+GET /v1/models 200

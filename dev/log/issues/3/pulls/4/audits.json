@@ -1,0 +1,56 @@
+{
+  "launcher": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 186,
+      "dev": 58,
+      "optional": 10,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 245
+    }
+  },
+  "app": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 8,
+      "dev": 359,
+      "optional": 44,
+      "peer": 13,
+      "peerOptional": 0,
+      "total": 366
+    }
+  },
+  "artifact": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 125,
+      "dev": 0,
+      "optional": 0,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 124
+    }
+  }
+}

@@ -1,0 +1,8 @@
+│ model 20%  Preparing test model
+│ +15.03s wait   Strata is still running. Check strata launch --status or strata logs --follow in another terminal.
+│ +30.04s wait   Strata is still running. Check strata launch --status or strata logs --follow in another terminal.
+│ +45.04s wait   Strata is still running. Check strata launch --status or strata logs --follow in another terminal.
+│ +60.07s wait   Strata is still running. Check strata launch --status or strata logs --follow in another terminal.
+Timeout (0:01:00)!
+│ +62.79s debug  Received 119 bytes from Strata
+local-mind: Test engine unavailable Offline probe finished.

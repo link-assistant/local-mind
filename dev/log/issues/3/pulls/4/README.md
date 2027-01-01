@@ -1,5 +1,7 @@
 # Launch investigation for issue 3 and PR 4
 
+See the [dependency review and updated verification](dependency-review.md) for the follow-up, including the switch to Start 1.3.0 and new probes on two Terminal releases.
+
 ## Sequence and evidence
 
 All times below are UTC on January 1, 2027. The [issue](issue-3.json) contains the command and observed behavior. There was no attached terminal transcript, engine log, screenshot, comment or sub-issue. The empty arrays here record the issue and review queries at intake. The [draft](pr-4.json) documents the starting revision.
@@ -19,8 +21,8 @@ All times below are UTC on January 1, 2027. The [issue](issue-3.json) contains t
 
 ## Alternatives and upstream status
 
-- [Start](https://github.com/link-foundation/start/tree/fe12efef991ef4b51df54c425efe6e92e9e1692b/js) draws a timeline with distinct command, time and exit lines. Its [1.2.5 exports](start-exports.json) expose a process-owning CLI and an execution store. Importing the CLI would parse the caller's argv and install signal handlers. A second shell wrapper would complicate cancellation and protocol separation. Use the same visual convention locally and track the [library request](https://github.com/link-foundation/start/issues/323) ([report](start-report.md), [search](start-search.json)).
-- [command-stream](https://github.com/link-foundation/command-stream) 4.1.0 already supports exact argv, inherited output, bounded capture and caller interruption. The [search](command-stream-search.json) includes prior fixes. The upstream event was suppressed before command-stream received any bytes. The configuration libraries still provide the operations needed here.
+- [Start](https://github.com/link-foundation/start/tree/fe12efef991ef4b51df54c425efe6e92e9e1692b/js) draws a timeline with distinct command, time and exit lines. Its [1.2.5 exports](start-exports.json) expose a process-owning CLI and an execution store. Importing the CLI would parse the caller's argv and install signal handlers. A second shell wrapper would complicate cancellation and protocol separation. The first draft used a local timeline and filed the [library request](https://github.com/link-foundation/start/issues/323) ([report](start-report.md), [search](start-search.json)).
+- [command-stream](https://github.com/link-foundation/command-stream) 4.1.0 already supported exact argv, inherited output, bounded capture and caller interruption. The [search](command-stream-search.json) includes prior fixes. The upstream event was suppressed before command-stream received any bytes. The configuration libraries still provide the operations needed here.
 - [Strata request 13127](https://github.com/Niko1221/Strata/issues/13127) covers progress alongside JSON and a typed pre-start setting ([report](strata-report.md), [search](Strata-search.json)). Until those interfaces exist, the process-local Python adapter forwards launch events to stderr, keeps stdout available for JSON and checks the private config before binding. Python's [unbuffered option](https://docs.python.org/3/using/cmdline.html#cmdoption-u) and [delayed traceback](https://docs.python.org/3/library/faulthandler.html#faulthandler.dump_traceback_later) support observation without timing out the launch. The previous effort discussion [8669](strata-8669.json) is closed. Effort selection is separate from startup.
 
 ## Acceptance inventory and repeatable checks

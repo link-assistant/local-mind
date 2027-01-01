@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run Local Mind with Terminal 0.2.29's own test engine and real runtime.
+"""Run Local Mind with Terminal's own test engine and real runtime.
 
 On POSIX activate a venv containing terminal/requirements.txt and run
 python3 experiments/strata-runtime.py /path/to/Strata/terminal

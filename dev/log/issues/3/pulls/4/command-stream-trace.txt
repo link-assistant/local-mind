@@ -1,0 +1,25 @@
+[TRACE 2027-01-01T23:39:50.319Z] [Initialization] ProcessRunner methods attached via mixin pattern
+[TRACE 2027-01-01T23:39:50.320Z] [CommandBuilder] runner() | file: node
+[TRACE 2027-01-01T23:39:50.320Z] [ProcessRunner] constructor ENTER | {
+  "spec": {
+    "mode": "exec",
+    "file": "node",
+    "args": [
+      "-v"
+    ]
+  },
+  "options": {
+    "mirror": false,
+    "capture": true,
+    "trace": false,
+    "env": {
+      "TEST_VALUE": "demo-only"
+    }
+  }
+}
+[TRACE 2027-01-01T23:39:50.320Z] [StreamMonitor] Setting up parent stream monitoring
+[TRACE 2027-01-01T23:39:50.320Z] [ProcessRunner] Added to activeProcessRunners | {
+  "command": "unknown",
+  "totalActive": 1
+}
+[TRACE 2027-01-01T23:39:50.320Z] [SignalHandler] Installing SIGINT handler

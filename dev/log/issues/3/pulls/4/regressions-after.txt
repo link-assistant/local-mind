@@ -1,0 +1,30 @@
+▶ launch settings
+  ✔ preserves the original terminal command and adds recovery only when requested (3.458333ms)
+  ✔ maps model paths, ports, contexts and access for headless servers (0.241833ms)
+  ✔ rejects invalid or unsupported settings before spawning (0.614625ms)
+  ✔ uses file access before the loopback default and lets explicit CLI access win (4.761625ms)
+  ✔ accepts quoted values, rejects unknown, duplicate or nested file settings (2.0085ms)
+✔ launch settings (11.6975ms)
+▶ Strata server configuration
+  ✔ applies true to the private run config before a guarded restart (1.429542ms)
+  ✔ applies false to the private run config before a guarded restart (1.101708ms)
+  ✔ applies off to the private run config before a guarded restart (0.9455ms)
+  ✔ applies recover to the private run config before a guarded restart (0.82025ms)
+  ✔ applies stop to the private run config before a guarded restart (0.843167ms)
+  ✔ refuses a reused server without opt-in and restores original bytes on restart failure (1.285625ms)
+  ✔ leaves concurrent edits intact if Strata rejects a restart (1.037292ms)
+  ✔ does not restart when already configured or report success without a server (1.046291ms)
+✔ Strata server configuration (9.121667ms)
+✔ rejects a mismatched profile source even on an approved restart (1.058792ms)
+✔ executes literal argv over command-stream and propagates stderr and exit status (58.506416ms)
+✔ shows only launch overrides and keeps dry runs machine readable (67.515042ms)
+✔ shows progress before completion and handles Ctrl+C without parsing an interrupted response (95.107458ms)
+✔ applies recovery before the first start and confines writes to the exact profile (785.855542ms)
+ℹ tests 18
+ℹ suites 2
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1067.085042
