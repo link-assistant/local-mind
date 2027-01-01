@@ -195,7 +195,7 @@ describe('release-preflight probe behaviour (offline, curl stub)', () => {
         'audience=npm%3Aregistry.npmjs.org'
       );
       expect(readFileSync(join(fixtures, 'requests'), 'utf8')).toContain(
-        '/exchange/package/%40link-foundation%2Fexample-package-name'
+        '/exchange/package/%40link-assistant%2Flocal-mind'
       );
       expect(stdout).not.toContain('private-fixture');
 
@@ -506,16 +506,16 @@ describe('npm OIDC package exchange regression', () => {
     [
       404,
       [
-        'npm has no package @link-foundation/example-package-name yet',
+        'npm has no package @link-assistant/local-mind yet',
         'Add an NPM_TOKEN repository secret',
-        'https://github.com/link-foundation/js-ai-driven-development-pipeline-template/settings/secrets/actions',
-        'add a trusted publisher for link-foundation/js-ai-driven-development-pipeline-template, workflow release.yml, at https://www.npmjs.com/package/@link-foundation/example-package-name/access',
+        'https://github.com/link-assistant/local-mind/settings/secrets/actions',
+        'add a trusted publisher for link-assistant/local-mind, workflow release.yml, at https://www.npmjs.com/package/@link-assistant/local-mind/access',
       ],
     ],
     [
       200,
       [
-        'npm rejected the OIDC exchange for @link-foundation/example-package-name (404): add a trusted publisher for link-foundation/js-ai-driven-development-pipeline-template',
+        'npm rejected the OIDC exchange for @link-assistant/local-mind (404): add a trusted publisher for link-assistant/local-mind',
       ],
     ],
     ['000', ['the package lookup answered 000']],
@@ -529,8 +529,7 @@ describe('npm OIDC package exchange regression', () => {
             PREFLIGHT_MODE: 'release',
             ACTIONS_ID_TOKEN_REQUEST_URL: OIDC_URL,
             GITHUB_SERVER_URL: 'https://github.com',
-            GITHUB_REPOSITORY:
-              'link-foundation/js-ai-driven-development-pipeline-template',
+            GITHUB_REPOSITORY: 'link-assistant/local-mind',
           },
           fixtures
         );
@@ -540,7 +539,7 @@ describe('npm OIDC package exchange regression', () => {
         }
         expect(stdout).toContain('::error::release-preflight: npm ');
         expect(readFileSync(join(fixtures, 'requests'), 'utf8')).toContain(
-          'https://registry.npmjs.org/%40link-foundation%2Fexample-package-name'
+          'https://registry.npmjs.org/%40link-assistant%2Flocal-mind'
         );
       }
     );

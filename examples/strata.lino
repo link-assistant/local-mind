@@ -1,0 +1,6 @@
+family: qwen4-35b-a3b
+model: GSQ-RCO-IQ3_XXS
+port: 9932
+context: 196608
+access: local
+reasoning_loop_recovery: recover
