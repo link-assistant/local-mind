@@ -375,10 +375,19 @@ the committed pin, downloaded archive and published checksum. The optional
 ### CI tool freshness
 
 The weekly Security workflow runs `node scripts/check-tool-freshness.mjs`.
-It compares the locked direct dependencies and development tools for the
+It compares the locked direct dependencies, registry overrides and tools for the
 launcher, universal app and artifact action, plus Bun and exact npm package
 pins in workflow install commands, with registry metadata. Drift emits an update
 warning. Missing or invalid registry responses fail the comparison.
 Document compatibility constraints by exact package and version in the
 script so future pins receive a fresh review. For example, Playwright must
 match the browsers in the pinned image.
+
+### Updating Start
+
+The npm package ships Start's two timeline formatters. Installing the full
+CLI would pull a [second, older command-stream](https://github.com/link-foundation/sensitive-data-sanitizer/issues/289)
+into consumer projects where our npm overrides have no effect. After updating
+`start-command`, run `bun scripts/build-start-formatters.mjs` and review
+`src/start-formatters.js`. Use `--check` to verify regeneration. The launch
+tests compare the shipped output with the public `start-command/timeline` API.

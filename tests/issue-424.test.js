@@ -132,9 +132,15 @@ describe('workflow decisions', () => {
       'vite',
       'react',
       '@zip.js/zip.js',
+      '@electron/asar',
+      'node-gyp',
+      'minimatch',
+      'tar',
+      'unzip-stream',
     ]) {
       assert.match(pins[name], /^\d+\.\d+\.\d+$/);
     }
+    assert.equal(pins.rimraf, undefined);
     for (const [version, status] of [
       ['0.38.0', undefined],
       ['0.39.0', 'drift'],

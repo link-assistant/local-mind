@@ -251,7 +251,7 @@ jobs:
           package-manager-cache: false
 
       - name: Check for secrets
-        run: bash scripts/run-with-budget-warning.sh 150 "Secretlint scan" npx --yes -p secretlint@15.5.0 node scripts/check-secrets.mjs
+        run: bash scripts/run-with-budget-warning.sh 150 "Secretlint scan" npx --yes -p secretlint@15.6.0 node scripts/check-secrets.mjs
 
       - uses: ./.github/actions/root-cache
         if: env.FULL_LINT == 'true'
@@ -1083,7 +1083,7 @@ jobs:
           echo "Formatted changeset files"
 
       - name: Create Pull Request
-        uses: peter-evans/create-pull-request@9f65713476493cc4f5e5936bffc153e912e103d6 # v8.1.6
+        uses: peter-evans/create-pull-request@ed93a59139395e0bda6bede05b747788823fdab4 # v8.1.7
         with:
           # The built-in token suppresses pull_request workflows; use the same
           # dedicated automation actor as the release fallback (issue #192).
