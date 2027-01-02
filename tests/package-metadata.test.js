@@ -7,7 +7,7 @@ import {
   symlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
 import { runCli } from '../examples/example-package-name.js';
@@ -71,36 +71,39 @@ describe('publishable package metadata', () => {
     expect(stderr).toEqual([]);
   });
 
-  itUnless(
-    sandboxed,
-    symlinkSkipReason,
-    globalThis.Deno &&
-      'Deno resolves relative imports from the bin symlink directory'
-  )('runs when invoked through an npm-style bin symlink', () => {
-    const tempRoot = mkdtempSync(join(tmpdir(), 'example-package-name-'));
-    const linkPath = join(tempRoot, 'example-package-name');
-
-    try {
-      symlinkSync(resolve('examples/example-package-name.js'), linkPath);
-      const result = spawnSync(
-        process.execPath,
-        [
-          ...(globalThis.Deno ? ['run', '-A'] : []),
-          linkPath,
-          'multiply',
-          '6',
-          '7',
-        ],
-        { encoding: 'utf8' }
-      );
-
-      expect(result.status).toBe(0);
-      expect(result.stdout.trim()).toBe('42');
-      expect(result.stderr).toBe('');
-    } finally {
-      rmSync(tempRoot, { force: true, recursive: true });
+  itUnless(sandboxed, symlinkSkipReason)(
+    'runs both entry points through npm-style bin symlinks',
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), 'local-mind #bin-'));
+      try {
+        const invoke = (entry, ...args) => {
+          const link = join(dir, basename(entry, '.js'));
+          if (!existsSync(link)) {
+            symlinkSync(resolve(entry), link);
+          }
+          const result = spawnSync(
+            process.execPath,
+            [...(globalThis.Deno ? ['run', '-A'] : []), link, ...args],
+            { encoding: 'utf8', timeout: 15000 }
+          );
+          expect(result.stderr).toBe('');
+          expect(result.status).toBe(0);
+          return result.stdout.trim();
+        };
+        const example = 'examples/example-package-name.js';
+        const cli = packageJson.bin['local-mind'];
+        expect(invoke(example, 'multiply', '6', '7')).toBe('42');
+        for (const entry of [example, cli]) {
+          expect(invoke(entry, '--version')).toBe(packageJson.version);
+        }
+        expect(
+          JSON.parse(invoke(cli, 'launch', 'ollama', '--dry-run')).file
+        ).toBe('ollama');
+      } finally {
+        rmSync(dir, { force: true, recursive: true });
+      }
     }
-  });
+  );
 
   it('publishes only the package runtime surface', () => {
     expect(packageJson.files).toEqual([

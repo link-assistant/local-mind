@@ -84,8 +84,9 @@ or comments. No listed issue is deferred.
   Deno's suite skip drops registration. Upgrading the framework alone does not
   fix the conditional tests. Reuse its consistently reported `it.skip` API.
 - [Deno #35545](https://github.com/denoland/deno/issues/35545): an entry-point
-  symlink resolves relative imports from the symlink directory. The CLI fixture
-  reproduces this in Deno 2.9.6 and reports a named skip; Node and Bun execute it.
+  symlink resolves relative imports from the symlink directory. Deno 2.9.6 through
+  2.9.10 reproduced this. Both entry points now resolve the target before
+  importing their modules, so the symlink test runs on all three runtimes.
 - [command-stream #219](https://github.com/link-foundation/command-stream/issues/219):
   the Deno CDN build has unsupported `createRequire` behavior. Its two real CDN
   integration tests report this reason after checking network permission first.

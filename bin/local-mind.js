@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-import { readFileSync } from 'node:fs';
-import { URL } from 'node:url';
-import { parseLaunch } from '../src/launch.js';
+import { readFileSync, realpathSync } from 'node:fs';
+import { pathToFileURL, URL } from 'node:url';
 
+// Deno resolves a symlinked entry's imports from the bin directory (deno#35545).
+const entry = pathToFileURL(realpathSync(new URL(import.meta.url)));
 const args = process.argv.slice(2);
 if (!args.length || args.includes('--help') || args.includes('-h')) {
   console.log(`Usage: local-mind launch <strata|llama.cpp|vllm|ollama> [options]
@@ -23,20 +24,16 @@ if (!args.length || args.includes('--help') || args.includes('-h')) {
   -h, --help             Show this help`);
 } else if (args.length === 1 && ['--version', '-v'].includes(args[0])) {
   console.log(
-    JSON.parse(
-      readFileSync(new URL('../package.json', import.meta.url), 'utf8')
-    ).version
+    JSON.parse(readFileSync(new URL('../package.json', entry), 'utf8')).version
   );
 } else {
   try {
+    const { parseLaunch } = await import(new URL('../src/launch.js', entry));
     const { dryRun, launch, verbose } = parseLaunch(args);
     if (dryRun) {
       console.log(JSON.stringify(launch, null, 2));
     } else {
-      // command-stream#282 prints the child environment before consulting
-      // trace:false. Keep diagnostics under Local Mind's control in this CLI.
-      process.env.COMMAND_STREAM_TRACE = 'false';
-      const { execute } = await import('../src/execute.js');
+      const { execute } = await import(new URL('../src/execute.js', entry));
       process.exitCode = await execute(launch, verbose);
     }
   } catch (error) {
