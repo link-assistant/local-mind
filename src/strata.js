@@ -50,9 +50,30 @@ function readRunningConfig(profile, plan) {
   return { path, original };
 }
 
+function listenerPort(urls, args) {
+  // All supported Strata access modes advertise a loopback URL. Never
+  // probe a LAN address, tunnel or arbitrary host from a child response.
+  const loopback = /^http:\/\/127\.0\.0\.1:(\d+)\/?$/;
+  const endpoint =
+    Array.isArray(urls) &&
+    urls.find((url) => typeof url === 'string' && loopback.test(url));
+  const port = Number(loopback.exec(endpoint)?.[1]);
+  const index = args.indexOf('--port');
+  if (
+    !port ||
+    port > 65535 ||
+    (index !== -1 && port !== Number(args[index + 1]))
+  ) {
+    throw new Error(
+      'Strata did not return a loopback URL for the requested port. Check strata launch --status.'
+    );
+  }
+  return port;
+}
+
 // Strata filters --set through the engine flag list. Recovery belongs to
 // the server and is read once at startup from the private launch JSON.
-export async function launchStrata({ args, recovery }, run) {
+export async function launchStrata({ args, recovery }, run, log = () => {}) {
   const launch = await run(args);
   const { profile } = launch;
   if (launch.serving === false) {
@@ -61,6 +82,8 @@ export async function launchStrata({ args, recovery }, run) {
   if (!/^launch-[a-z][a-z0-9_-]*$/.test(profile)) {
     throw new Error('Expected a Strata launch profile');
   }
+  // Reject a different endpoint before a reused profile can be edited.
+  const port = listenerPort(launch.urls, args);
   const restart = [
     'runtime',
     'restart',
@@ -89,6 +112,7 @@ export async function launchStrata({ args, recovery }, run) {
     config.reasoning_loop_recovery = recovery;
     const updated = JSON.stringify(config, null, 1);
     const hash = digest(updated);
+    log(`update Applying recovery to reused profile ${profile}`);
     replaceConfig(path, plan.current_source_sha256, updated);
     try {
       const result = await run([
@@ -107,9 +131,10 @@ export async function launchStrata({ args, recovery }, run) {
         throw new Error('Strata did not confirm the recovery restart');
       }
     } catch (error) {
+      log(`restore Checking ${profile} before restoring its previous config`);
       replaceConfig(path, hash, original);
       throw error;
     }
   }
-  return launch.urls;
+  return { urls: launch.urls, port };
 }

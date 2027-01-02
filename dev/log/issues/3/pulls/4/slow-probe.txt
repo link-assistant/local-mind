@@ -1,0 +1,35 @@
+│ +0.00s plan   strata launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS --port 9932 --context 196608 --access local --yes --no-tui --output json
+│ +0.00s plan   Set reasoning_loop_recovery=recover before start, then inspect strata runtime restart --plan and check the listener.
+│ +0.00s debug  stdin closed, stdout JSON, stderr inherited
+│ session   390b7caa-1810-458b-b6dd-989c43ea203e
+│ start     2027-01-01T23:51:24.921Z
+│
+$ LOCAL_MIND_DEBUG=1 <checkout>/experiments/strata-progress.py -I -u -X utf8 <package>/src/strata-launch.py <terminal> "\"recover\"" launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS --port 9932 --context 196608 --access local --yes --no-tui --output json
+
+│ debug  Strata 0.2.29 with Python 3.12.3
+│ engine  Checking test engine
+│ model 20%  Preparing test model
+│ +15.02s wait   Strata is still running. Check strata launch --status or strata logs --follow in another terminal.
+│ +30.03s wait   Strata is still running. Check strata launch --status or strata logs --follow in another terminal.
+│ +45.04s wait   Strata is still running. Check strata launch --status or strata logs --follow in another terminal.
+│ +60.06s wait   Strata is still running. Check strata launch --status or strata logs --follow in another terminal.
+Timeout (0:01:00)!
+Thread <id> (most recent call first):
+  File "<checkout>/experiments/strata-progress.py", line 23 in offline
+  File "<terminal>/strata_cli/launch/cmd.py", line 1179 in run_launch
+  File "<terminal>/strata_cli/cli.py", line 2347 in _run
+  File "<terminal>/strata_cli/cli.py", line 2450 in main
+  File "<package>/src/strata-launch.py", line 88 in <module>
+  File "<frozen runpy>", line 88 in _run_code
+  File "<frozen runpy>", line 98 in _run_module_code
+  File "<frozen runpy>", line 286 in run_path
+  File "<checkout>/experiments/strata-progress.py", line 28 in <module>
+
+✗
+│ finish    2027-01-01T23:52:27.367Z
+│ duration  62.45s
+│ exit      6
+│
+│ session   390b7caa-1810-458b-b6dd-989c43ea203e
+│ +62.45s debug  Received 119 bytes from Strata
+local-mind: Test engine unavailable Offline probe finished.

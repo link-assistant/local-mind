@@ -1,0 +1,74 @@
+[
+  {
+    "number": 5526,
+    "state": "OPEN",
+    "title": "[Engine] Constant model-loops in 0.1.58",
+    "url": "https://github.com/Niko1221/Strata/issues/5526"
+  },
+  {
+    "number": 12481,
+    "state": "OPEN",
+    "title": "[Engine] hy4-flash GSQ-RCO IQ2_S: reasoning degenerates during long generation while the UI reports 170 t/s (RTX 5090, engine 0.1.97)",
+    "url": "https://github.com/Niko1221/Strata/issues/12481"
+  },
+  {
+    "number": 5128,
+    "state": "OPEN",
+    "title": "[Engine] Add sampling.thinking.temperature: thinking and answer share one temperature today",
+    "url": "https://github.com/Niko1221/Strata/issues/5128"
+  },
+  {
+    "number": 8669,
+    "state": "CLOSED",
+    "title": "[Engine] reasoning_loop_recovery \"recover\" detects a loop at Qwen4's default effort (high) but never recovers (follow-up of #2906)",
+    "url": "https://github.com/Niko1221/Strata/issues/8669"
+  },
+  {
+    "number": 9302,
+    "state": "CLOSED",
+    "title": "[Engine] qwen4-35b-a3b-gsq-rco-iq3_xxs, just starts looping pretty quickly",
+    "url": "https://github.com/Niko1221/Strata/issues/9302"
+  },
+  {
+    "number": 9638,
+    "state": "CLOSED",
+    "title": "[Engine] Bug fixes & 6 GiB sm_86 tuning receipts: Qwen4 ToolMarkupHold disabled, learned_profile_args never reloads, loop recovery regex mismatch, and TCP_NODELAY SSE jitter",
+    "url": "https://github.com/Niko1221/Strata/issues/9638"
+  },
+  {
+    "number": 6734,
+    "state": "CLOSED",
+    "title": "[Engine] Inkling-2-Mini: reasoning_budget_tokens is never enforced (hidden thinking ran to 8,192 tokens with a 4,000 budget)",
+    "url": "https://github.com/Niko1221/Strata/issues/6734"
+  },
+  {
+    "number": 2906,
+    "state": "CLOSED",
+    "title": "[Bug]: reasoning_loop_recovery: recover never fires for a low or medium request (focused_recovery_prompt only matches the template's xhigh sentence)",
+    "url": "https://github.com/Niko1221/Strata/issues/2906"
+  },
+  {
+    "number": 10002,
+    "state": "CLOSED",
+    "title": "[Benchmark] Qwen4-35B-A3B (UD-IQ4_XS) on AMD Radeon RX 9060 XT 16 GB (Windows, Strata 0.1.79 HIP)",
+    "url": "https://github.com/Niko1221/Strata/issues/10002"
+  },
+  {
+    "number": 1753,
+    "state": "CLOSED",
+    "title": "Loop guards miss a periodic loop written as one long word: a 24K-digit string cycling an 11-digit pattern passes both #606 and #728",
+    "url": "https://github.com/Niko1221/Strata/issues/1753"
+  },
+  {
+    "number": 10534,
+    "state": "CLOSED",
+    "title": "[Benchmark] HX370 / Radeon 890M (gfx1150) / Qwen4-35B-A3B UD-IQ4_XS — ROCm 10.2.0 vs 7.10: full 2K–256K A/B",
+    "url": "https://github.com/Niko1221/Strata/issues/10534"
+  },
+  {
+    "number": 3260,
+    "state": "CLOSED",
+    "title": "[Engine] add missing llama.cpp server endpoints (/tokenize, /completion, /embedding, /metrics)",
+    "url": "https://github.com/Niko1221/Strata/issues/3260"
+  }
+]

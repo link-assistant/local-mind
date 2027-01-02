@@ -1,0 +1,8 @@
+✖ uses file access before the loopback default and lets explicit CLI access win (13.035917ms)
+  +     'local',
+  -     'lan',
+✖ applies recovery before the first start and confines writes to the exact profile (222.03775ms)
+  $ LOCAL_MIND_DEBUG=1 python3 -I -u -X utf8 <checkout>/src/strata-launch.py <terminal> "\"recover\"" launch --family qwen4-35b-a3b --model GSQ-RCO-IQ3_XXS --port 40089 --context 196608 --access local --yes --no-tui --output json
+✖ applies recovery before the first start and confines writes to the exact profile (1081.949625ms)
+  local-mind: Strata did not start with the requested recovery setting
+  1 !== 6

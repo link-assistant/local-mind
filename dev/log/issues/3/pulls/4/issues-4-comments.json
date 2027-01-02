@@ -1,0 +1,62 @@
+[
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8290729050",
+    "created_at": "2027-01-01T20:55:16Z",
+    "updated_at": "2027-01-01T20:55:16Z",
+    "body": "<!-- hive-mind:working-session-summary -->\n## Working session summary\n\nImplemented issue #3 in [PR #4](https://github.com/link-assistant/local-mind/pull/4), now ready for review.\n\n- Removed the unwanted `example-package-name` installation.\n- Added live command timelines and Strata progress reporting.\n- Fixed misleading JSON errors after Ctrl+C.\n- Added listener verification and `--verbose` diagnostics.\n- Rechecked PR #2 requirements and documented the [investigation](https://github.com/link-assistant/local-mind/tree/b04225183f6222e55a8b728d8e468a2db8180573/dev/log/issues/3/pulls/4).\n\n**Verification:** All five CI workflows passed. Strata 0.2.29’s test engine returned HTTP 200 after both startup and restart. The working tree is clean, and no review findings remain.\n\nThe original stall could not be conclusively diagnosed without engine logs. Full GPU inference was not performed.\n\nUpstream requests are open for [Start #323](https://github.com/link-foundation/start/issues/323) and [Strata #13127](https://github.com/Niko1221/Strata/issues/13127).\n\nThe PR remains unmerged. Total elapsed time was approximately 38 minutes.\n\n---\n*This summary was automatically extracted from the AI working session output.*"
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8290742486",
+    "created_at": "2027-01-01T20:55:59Z",
+    "updated_at": "2027-01-01T20:55:59Z",
+    "body": "## 🤖 Solution Draft Log\nThis log file contains the complete execution trace of the AI solution draft process.\n\n### 💰 **Cost estimation:**\n- Public pricing estimate: unknown\n\n### 📊 **Context and tokens usage:**\n\nAuto-compaction at 150k tokens\n\n(2 sub-sessions)\n1. 140.6K / 272K (52%) input tokens, 22.5K output tokens\n2. 74.7K / 272K (27%) input tokens, 11.1K output tokens\n\nTotal: (215.3K + 10.6M cached) input tokens, 33.6K output tokens\n\n### 🤖 **Models used:**\n- Tool: OpenAI Codex\n- **Model: `gpt-6.3-astra`**\n- Thinking level: high\n\n### 📎 **Log file uploaded as Gist** (1006KB)\n- [View complete solution draft log](https://gist.githubusercontent.com/konard/18c39f8af4fb404699620d1c631cbd56/raw/57f88e53c65733c4bb24170aec4de69815cfa410/tmp-hive-mind-log-upload-qjrens-sanitized.log.txt)\n\n---\n*Now working session is ended, feel free to review and add any feedback on the solution draft.*"
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8290794849",
+    "created_at": "2027-01-01T20:58:50Z",
+    "updated_at": "2027-01-01T20:58:50Z",
+    "body": "## ✅ Ready to merge\n\nThis pull request is now ready to be merged:\n- All CI checks have passed\n- No merge conflicts\n- No uncommitted changes"
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8293579891",
+    "created_at": "2027-01-01T23:28:42Z",
+    "updated_at": "2027-01-01T23:28:42Z",
+    "body": "Update all our dependencies to latest versions, and check that we use all the best features, make sure everything is enough, and we don't have any missing features or bugs unreported.\r\n\r\nhttps://github.com/link-assistant/local-mind/issues/3 must be fully delivered, and all previous undelivered requirements.\r\n\r\nWe need to ensure all changes are correct, consistent, validated, tested, documented, logged and fully meet each and all discussed requirements in deepest and widest possible sense (check issue description and all comments in issue and in pull request, make sure each and every requirement listed before actually checking if they were addressed). All inconsistencies, errors, warnings, false positives and false negatives must be fixed. We must make sure our changes are less wrong. Nothing should be defered or delayed. The scope is the entire repository, every change in one place should also be applied in all places in the codebase and docs. Ensure all CI/CD checks pass.\r\n\r\nPlease plan and execute everything in this single pull request and a single working session, you have unlimited time and context, as context auto-compacts and you can continue indefinitely, until each and every requirement fully addressed, and everything is totally done."
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8293674860",
+    "created_at": "2027-01-01T23:33:53Z",
+    "updated_at": "2027-01-01T23:33:53Z",
+    "body": "🤖 **AI Work Session Started**\n\nStarted at 2027-01-01T23:33:48.160Z. Please wait for it to finish before giving feedback.\n\n_Runtime: solve `v2.63.3` · tool `codex` · model `gpt-6.3-astra` · task image `konard/hive-mind:2.63.3@sha256:171cae35bd5924b206497f65e6dd2925f8fa057a8b1c522ebbfd0993959bb738`_"
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8294355019",
+    "created_at": "2027-01-02T00:10:46Z",
+    "updated_at": "2027-01-02T00:10:46Z",
+    "body": "<!-- hive-mind:working-session-summary -->\n## Working session summary\n\nImplemented the follow-up in [PR #4](https://github.com/link-assistant/local-mind/pull/4), now ready for review and unmerged.\n\n- Updated direct dependencies and refreshed lockfiles.\n- Integrated Start’s timeline library for live launch visibility.\n- Fixed configuration precedence, interpreter discovery and recovery validation.\n- Verified that only `local-mind` installs globally.\n- Documented the [investigation and regression evidence](https://github.com/link-assistant/local-mind/blob/6a7edb41d75bc87d847355fe70d34adb037b37ca/dev/log/issues/3/pulls/4/dependency-review.md).\n\n**Verification:** All seven CI runs passed, all three npm audits were clean, and Strata 0.2.29 and 0.2.49 returned HTTP 200 after startup and restart. No review findings remain. The working tree is clean.\n\n**Upgrade note:** Existing `access: lan` configuration files now enable network access as configured.\n\nThe original stall cannot be conclusively diagnosed without the reporter’s engine logs. Full GPU inference was not performed. Upstream reports remain open for [Strata #13127](https://github.com/Niko1221/Strata/issues/13127) and [command-stream #282](https://github.com/link-foundation/command-stream/issues/282).\n\nElapsed time was approximately 35 minutes, using 267,362 tokens.\n\n---\n*This summary was automatically extracted from the AI working session output.*"
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8294374170",
+    "created_at": "2027-01-02T00:11:47Z",
+    "updated_at": "2027-01-02T00:11:47Z",
+    "body": "## 🤖 Solution Draft Log\nThis log file contains the complete execution trace of the AI solution draft process.\n\n### 💰 **Cost estimation:**\n- Public pricing estimate: unknown\n\n### 📊 **Context and tokens usage:**\n\nAuto-compaction at 150k tokens\n\n(2 sub-sessions)\n1. 140.5K / 272K (52%) input tokens, 16.8K output tokens\n2. 100.0K / 272K (37%) input tokens, 17.0K output tokens\n\nTotal: (240.5K + 12.5M cached) input tokens, 33.7K output tokens\n\n### 🤖 **Models used:**\n- Tool: OpenAI Codex\n- **Model: `gpt-6.3-astra`**\n- Thinking level: high\n\n### 📎 **Log file uploaded as Gist** (1051KB)\n- [View complete solution draft log](https://gist.githubusercontent.com/konard/8724a3f76ec56c63ff11688b2a74706c/raw/45468a30eb88331510b0dc237484c633b98a8e13/tmp-hive-mind-log-upload-OmUrqC-sanitized.log.txt)\n\n---\n*Now working session is ended, feel free to review and add any feedback on the solution draft.*"
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8294435434",
+    "created_at": "2027-01-02T00:15:05Z",
+    "updated_at": "2027-01-02T00:15:05Z",
+    "body": "## ✅ Ready to merge\n\nThis pull request is now ready to be merged:\n- All CI checks have passed\n- No merge conflicts\n- No uncommitted changes"
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8305639342",
+    "created_at": "2027-01-02T11:21:06Z",
+    "updated_at": "2027-01-02T11:21:06Z",
+    "body": "Update all our dependencies to latest versions, and check that we use all the best features, make sure everything is enough, and we don't have any missing features or bugs unreported. We also must apply workarounds for everything is not yet delivered upstream, so we don't block the merge only because of that.\r\n\r\nhttps://github.com/link-assistant/local-mind/issues/3 must be fully delivered, and all previous undelivered requirements.\r\n\r\nWe need to ensure all changes are correct, consistent, validated, tested, documented, logged and fully meet each and all discussed requirements in deepest and widest possible sense (check issue description and all comments in issue and in pull request, make sure each and every requirement listed before actually checking if they were addressed). All inconsistencies, errors, warnings, false positives and false negatives must be fixed. We must make sure our changes are less wrong. Nothing should be defered or delayed. The scope is the entire repository, every change in one place should also be applied in all places in the codebase and docs. Ensure all CI/CD checks pass.\r\n\r\nPlease plan and execute everything in this single pull request and a single working session, you have unlimited time and context, as context auto-compacts and you can continue indefinitely, until each and every requirement fully addressed, and everything is totally done."
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/4#issuecomment-8305674562",
+    "created_at": "2027-01-02T11:23:07Z",
+    "updated_at": "2027-01-02T11:23:07Z",
+    "body": "🤖 **AI Work Session Started**\n\nStarted at 2027-01-02T11:23:02.636Z. Please wait for it to finish before giving feedback.\n\n_Runtime: solve `v2.63.3` · tool `codex` · model `gpt-6.3-astra` · task image `konard/hive-mind:2.63.3@sha256:171cae35bd5924b206497f65e6dd2925f8fa057a8b1c522ebbfd0993959bb738`_"
+  }
+]

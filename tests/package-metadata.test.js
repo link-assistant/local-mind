@@ -7,10 +7,10 @@ import {
   symlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { basename, join, resolve } from 'node:path';
 import { spawnSync } from 'node:child_process';
 
-import { runCli } from '../bin/example-package-name.js';
+import { runCli } from '../examples/example-package-name.js';
 import { itUnless, sandboxed } from './helpers/skip.js';
 
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
@@ -22,7 +22,10 @@ function windowsSymlinkSkipReason() {
   }
   const fixture = mkdtempSync(join(tmpdir(), 'symlink-permission-'));
   try {
-    symlinkSync(resolve('bin/example-package-name.js'), join(fixture, 'bin'));
+    symlinkSync(
+      resolve('examples/example-package-name.js'),
+      join(fixture, 'bin')
+    );
     return null;
   } catch (error) {
     if (error.code === 'EPERM') {
@@ -47,9 +50,9 @@ describe('publishable package metadata', () => {
   it('defines a globally installable CLI command', () => {
     expect(packageJson.bin).toEqual({
       'local-mind': 'bin/local-mind.js',
-      'example-package-name': 'bin/example-package-name.js',
     });
-    expect(existsSync('bin/example-package-name.js')).toBe(true);
+    expect(lockJson.packages[''].bin).toEqual(packageJson.bin);
+    expect(existsSync('examples/example-package-name.js')).toBe(true);
     expect(existsSync('bin/local-mind.js')).toBe(true);
   });
 
@@ -68,36 +71,45 @@ describe('publishable package metadata', () => {
     expect(stderr).toEqual([]);
   });
 
-  itUnless(
-    sandboxed,
-    symlinkSkipReason,
-    globalThis.Deno &&
-      'Deno resolves relative imports from the bin symlink directory'
-  )('runs when invoked through an npm-style bin symlink', () => {
-    const tempRoot = mkdtempSync(join(tmpdir(), 'example-package-name-'));
-    const linkPath = join(tempRoot, 'example-package-name');
-
-    try {
-      symlinkSync(resolve('bin/example-package-name.js'), linkPath);
-      const result = spawnSync(
-        process.execPath,
-        [
-          ...(globalThis.Deno ? ['run', '-A'] : []),
-          linkPath,
-          'multiply',
-          '6',
-          '7',
-        ],
-        { encoding: 'utf8' }
-      );
-
-      expect(result.status).toBe(0);
-      expect(result.stdout.trim()).toBe('42');
-      expect(result.stderr).toBe('');
-    } finally {
-      rmSync(tempRoot, { force: true, recursive: true });
+  itUnless(sandboxed, symlinkSkipReason)(
+    'runs both entry points through npm-style bin symlinks',
+    () => {
+      const dir = mkdtempSync(join(tmpdir(), 'local-mind #bin-'));
+      try {
+        const invoke = (entry, ...args) => {
+          const link = join(dir, basename(entry, '.js'));
+          if (!existsSync(link)) {
+            symlinkSync(resolve(entry), link);
+          }
+          // An external link has no deno.json. Resolve the installed npm
+          // dependencies from node_modules when launching a backend.
+          const runtime = globalThis.Deno ? ['run', '-A'] : [];
+          if (globalThis.Deno && args[0] === 'launch') {
+            runtime.push('--node-modules-dir=manual');
+          }
+          const result = spawnSync(
+            process.execPath,
+            [...runtime, link, ...args],
+            { encoding: 'utf8', timeout: 15000 }
+          );
+          expect(result.stderr).toBe('');
+          expect(result.status).toBe(0);
+          return result.stdout.trim();
+        };
+        const example = 'examples/example-package-name.js';
+        const cli = packageJson.bin['local-mind'];
+        expect(invoke(example, 'multiply', '6', '7')).toBe('42');
+        for (const entry of [example, cli]) {
+          expect(invoke(entry, '--version')).toBe(packageJson.version);
+        }
+        expect(
+          JSON.parse(invoke(cli, 'launch', 'ollama', '--dry-run')).file
+        ).toBe('ollama');
+      } finally {
+        rmSync(dir, { force: true, recursive: true });
+      }
     }
-  });
+  );
 
   it('publishes only the package runtime surface', () => {
     expect(packageJson.files).toEqual([

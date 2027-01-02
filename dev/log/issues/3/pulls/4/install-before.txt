@@ -1,0 +1,42 @@
+▶ npm registry package version checks
+  ✔ builds npm registry metadata URLs for scoped packages (0.712291ms)
+  ✔ returns true when package metadata contains the requested version (0.436541ms)
+  ✔ rejects missing, malformed and mismatched identities (26.069792ms)
+  ✔ treats package 404 as an expected unpublished result (0.129958ms)
+  ✔ throws for unexpected registry failures (0.921458ms)
+✔ npm registry package version checks (29.203833ms)
+▶ release npm registry usage
+  ✔ does not shell out to npm view for expected missing package versions (0.295833ms)
+✔ release npm registry usage (0.384167ms)
+✖ installs the packed CLI offline and prints help (1511.632751ms)
+ℹ tests 7
+ℹ suites 2
+ℹ pass 6
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1623.074168
+
+✖ failing tests:
+
+test at node_modules/test-anywhere/src/index.js:174:12
+✖ installs the packed CLI offline and prints help (1511.632751ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  true !== false
+
+      at TestContext.<anonymous> (file://<checkout>/tests/npm-registry.test.js:151:14)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Suite.postRun (node:internal/test_runner/test:1588:19)
+      at Suite.run (node:internal/test_runner/test:1967:10)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: true,
+    expected: false,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,12 +1,40 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
+// Registry overrides in these manifests resolve at the root. A nested
+// selector (e.g. glob@>=9) must not flag older, unrelated dependency trees.
+function* registryOverrides(overrides) {
+  for (const [key, spec] of Object.entries(overrides)) {
+    if (typeof spec === 'object') {
+      yield* registryOverrides(spec);
+    } else if (!spec.startsWith('file:') && !spec.startsWith('$')) {
+      yield key.replace(/@[^@/]+$/, '');
+    }
+  }
+}
+
 export function toolPins() {
-  const lock = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages;
-  const pins = Object.keys(lock[''].devDependencies).map((name) => [
-    name,
-    lock[`node_modules/${name}`].version,
-  ]);
+  const pins = [];
+  for (const dir of [
+    '.',
+    'examples/universal-app',
+    '.github/actions/artifact-transport',
+  ]) {
+    const { packages } = JSON.parse(
+      readFileSync(`${dir}/package-lock.json`, 'utf8')
+    );
+    const { dependencies, devDependencies } = packages[''];
+    const { overrides = {} } = JSON.parse(
+      readFileSync(`${dir}/package.json`, 'utf8')
+    );
+    const names = new Set([
+      ...Object.keys({ ...dependencies, ...devDependencies }),
+      ...registryOverrides(overrides),
+    ]);
+    for (const name of names) {
+      pins.push([name, packages[`node_modules/${name}`].version]);
+    }
+  }
   for (const file of readdirSync('.github/workflows').filter((name) =>
     /\.ya?ml$/.test(name)
   )) {

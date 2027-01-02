@@ -1,0 +1,26 @@
+[
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/2#issuecomment-8286125233",
+    "created_at": "2027-01-01T16:57:23Z",
+    "updated_at": "2027-01-01T16:57:23Z",
+    "body": "Please double-check these edge cases in the Strata launcher implementation:\r\n\r\n1. **First-start race window:** Ensure clients aren't marked ready or accepted until after the JSON patch and runtime restart complete, so early requests aren't served with default settings.\r\n2. **Reused server behavior:** Confirm that changing `--reasoning-loop-recovery` on an already-running server either enforces `--restart` or fails with a clear message instead of silently keeping the old setting.\r\n3. **Config file targeting:** Verify that when `~/.local/state/strata/launch/` already contains multiple prior runs/context sizes, only the exact matching `<model>-<context>` config is patched without touching `.tune.json` or other profiles.\r\n4. **Allowed values & defaults:** Confirm all three Strata values (`false`, `\"recover\"`, `\"stop\"`) are validated cleanly, and omitting `--reasoning-loop-recovery` leaves existing config keys untouched.\r\n5. **Effort-level interaction:** Note in docs that Strata's `\"recover\"` mode only triggers on `high`/`xhigh` reasoning effort (unless `effort_position: \"end\"` is set), whereas `\"stop\"` terminates the turn immediately.\r\n"
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/2#issuecomment-8286455444",
+    "created_at": "2027-01-01T17:14:18Z",
+    "updated_at": "2027-01-01T17:14:18Z",
+    "body": "I addressed [the five launch cases](https://github.com/link-assistant/local-mind/pull/2#issuecomment-8286125233) in eefd598.\n\n1. Strata now gets the setting while it builds the launch config, before its first listener opens. The adapter checks it again at startup. A changed setting prevents startup and no ready message is printed.\n2. A reused server with a different setting requires `--restart`. Local Mind verifies the runtime and file identities, then waits for a ready restart.\n3. Tests place a 32k launch, another model and a tuning file beside the 192k launch. They also reject a runtime plan that points at a neighboring file even with restart permission.\n4. The tests cover `false`, `recover`, `stop` and the Boolean aliases. Omitting the option bypasses the adapter and makes no Local Mind edits.\n5. The README explains high/xhigh, end placement and immediate stop. The [pinned server](https://github.com/Niko1221/Strata/blob/0ad1f3d24c201765f14a0946cff9b4547b2c0daf/terminal/serve/server.py#L10087-L10120) can also close thinking and continue to an answer when it cannot swap the effort instruction.\n\nThe [upstream compatibility check](https://github.com/link-assistant/local-mind/blob/eefd598741db6b12c143f6474e1c28e03d583a2e/experiments/strata-prestart.py) used Strata's real config builder and private writer. The recorder saw one start with `recover` and rejected a second after the setting was removed. I did not run GPU inference."
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/2#issuecomment-8286942423",
+    "created_at": "2027-01-01T17:38:08Z",
+    "updated_at": "2027-01-01T17:38:08Z",
+    "body": "## 🤖 Solution Draft Log\nThis log file contains the complete execution trace of the AI solution draft process.\n\n### 💰 **Cost estimation:**\n- Public pricing estimate: unknown\n\n### 📊 **Context and tokens usage:**\n\nAuto-compaction at 150k tokens\n\n(3 sub-sessions)\n1. 141.5K / 272K (52%) input tokens, 23.3K output tokens\n2. 139.8K / 272K (51%) input tokens, 27.8K output tokens\n3. 52.9K / 272K (19%) input tokens, 5.1K output tokens\n\nTotal: (334.2K + 18.8M cached) input tokens, 56.2K output tokens\n\n### 🤖 **Models used:**\n- Tool: OpenAI Codex\n- **Model: `gpt-6.3-astra`**\n- Thinking level: high\n\n### 📎 **Log file uploaded as Repository** (1509KB)\n- [View complete solution draft log](https://raw.githubusercontent.com/konard/public-logs/main/tmp-hive-mind-log-upload-C442sS/6f12fe1fc411620e/sanitized.log.txt)\n\n---\n*Now working session is ended, feel free to review and add any feedback on the solution draft.*"
+  },
+  {
+    "html_url": "https://github.com/link-assistant/local-mind/pull/2#issuecomment-8287021966",
+    "created_at": "2027-01-01T17:41:57Z",
+    "updated_at": "2027-01-01T17:41:57Z",
+    "body": "## 🎉 Auto-merged\n\nThis pull request has been automatically merged by hive-mind.\n- All CI checks have passed\n\n### Linked issues\n\n- 🔒 Closed by GitHub: link-assistant/local-mind#1"
+  }
+]

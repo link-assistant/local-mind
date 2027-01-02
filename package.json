@@ -6,8 +6,7 @@
   "main": "src/index.js",
   "types": "src/index.d.ts",
   "bin": {
-    "local-mind": "bin/local-mind.js",
-    "example-package-name": "bin/example-package-name.js"
+    "local-mind": "bin/local-mind.js"
   },
   "files": [
     "bin/",
@@ -81,6 +80,7 @@
     "lint-staged": "^17.7.1",
     "prettier": "^3.10.3",
     "semver": "7.8.6",
+    "start-command": "1.3.0",
     "test-anywhere": "^0.9.1",
     "yaml": "2.9.1"
   },
@@ -105,13 +105,13 @@
     "node-pty": false
   },
   "overrides": {
-    "meta-language": {
-      "peggy": "5.1.1"
+    "@link-foundation/sensitive-data-sanitizer": {
+      "command-stream": "$command-stream"
     }
   },
   "dependencies": {
-    "command-stream": "4.1.0",
-    "links-notation": "0.31.8",
+    "command-stream": "4.1.2",
+    "links-notation": "0.36.0",
     "lino-arguments": "0.4.1"
   }
 }

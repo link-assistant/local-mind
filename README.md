@@ -17,6 +17,8 @@ local-mind launch strata \
   --reasoning-loop-recovery recover
 ```
 
+The global command uses its Node shebang. If you explicitly run the installed symlink with Deno outside the project, use `deno run -A --node-modules-dir=manual "$(command -v local-mind)" launch ollama --dry-run` so Deno can find the npm dependencies.
+
 Add `--dry-run` to inspect the initial command, environment overrides and requested recovery value without running the backend. Strata may download model files on a real launch. It starts a background service and returns its addresses. The other servers run in the foreground.
 
 ```sh
@@ -31,6 +33,24 @@ local-mind launch ollama --port 11434 --context 8192
 | llama.cpp | `llama-server`  | `--model` GGUF file                                             |
 | vLLM      | `vllm serve`    | `--model` model ID or directory                                 |
 | Ollama    | `ollama serve`  | Select the model in each API request. Omit `--model` at launch. |
+
+## Following a launch
+
+A real launch writes a timeline to stderr, including over SSH or from a script. The plan shows the backend options. Each [Start](https://github.com/link-foundation/start/pull/324) session records its start time, duration and exit status. The `$` line shows the executable, arguments and environment overrides that Local Mind passes to command-stream. The display quotes unusual filenames for readability. Local Mind passes them directly as arguments. Foreground servers keep their own stdout and stderr. A dry run still writes just JSON to stdout.
+
+With explicit Strata recovery, expect a Python adapter command followed by Strata progress and a read-only `runtime restart --plan` check. For example, part of a launch might look like this.
+
+```text
+│ engine  Checking the engine for this computer…
+│ model 20%  Preparing test model
+│ config  Writing this launch's settings…
+```
+
+The adapter sends progress to stderr while reserving stdout for Strata's JSON. Local Mind shows status and notices, keeps private runtime plans out of the transcript and checks that the advertised loopback port accepts a connection before printing the serving URL. This checks connectivity and Strata's ready state. It does not run an inference request. Without recovery the native Strata CLI owns its output and readiness checks.
+
+If a launch takes time, the timeline reports elapsed time every 15 seconds while waiting for a Strata JSON response. A first launch can download tens of gigabytes and tune the model before it listens. Check `strata launch --status` and `strata logs --follow` in another terminal. Ctrl+C stops the current command with status 130. Check the status of any background service separately.
+
+For diagnostics, add `--verbose` or set `LOCAL_MIND_DEBUG=1`. This includes stream settings, interpreter and Terminal versions for recovery, response sizes and a Python stack trace after a minute in a slow adapter stage. To save a trace, run `./strata_launch.sh 2>launch.txt` with that setting. Local Mind disables command-stream tracing for each launch and preserves the child’s own trace settings. The published package bundles Start’s timeline formatters without installing its CLI or log sanitizer. Review paths, model identifiers and backend messages before sharing the file.
 
 ## Configuration
 
@@ -50,7 +70,7 @@ local-mind launch strata -c examples/strata.lino --port 9933 --dry-run
 ```
 
 - `--port` accepts 1–65535. `--context` is a positive number of tokens. Omit either to use the backend default. Ollama uses port 11434 by default.
-- Access defaults to `local` (loopback). `--access lan` exposes the service on network interfaces. Check authentication and firewall settings first. Strata also supports `tailscale` and `cloudflare`.
+- Access defaults to `local` (loopback). A file with `access: lan` now takes effect unless you override it with `--access local`. Either `access: lan` or `--access lan` exposes the service on network interfaces. Check authentication and firewall settings first. Strata also supports `tailscale` and `cloudflare`.
 - `--yes --no-tui` are implicit. Strata receives both switches. The other backends use noninteractive server commands with closed stdin. llama.cpp also gets `--no-webui`.
 - Strata alone accepts `--reasoning-loop-recovery`. Use `false` or `off` to disable it, `stop` to end a looping response, or `recover` or `true` to try recovery. Omit it to leave Strata's choice intact. Model restrictions still apply. For example, Strata falls back to `stop` for NemoChonk.
 
@@ -60,7 +80,7 @@ For explicit recovery, use a recent Strata Terminal distribution with its Python
 
 On first start a small adapter runs inside the Terminal CLI process. It adds the typed value while Strata builds the exact model and context config and verifies it before starting the server. No client can reach a preliminary server with default recovery. The adapter leaves Strata's installed code unchanged. Without the flag, Local Mind runs the native command directly and leaves all config keys to Strata. Repeat the option when you need it on subsequent launches because Strata rebuilds its launch file.
 
-Changing recovery on a reused server requires `--restart`, which can interrupt requests. Local Mind checks the runtime profile, instance, owner and config digest before updating only its private `launch/<name>.json`. It waits for Strata to confirm readiness before reporting success. A failed restart can leave the original server running. Inspect it with `strata launch --status`.
+Changing recovery on a reused server requires `--restart`, which can interrupt requests. Local Mind checks the advertised loopback port, runtime profile, instance, owner and config digest before updating only its private `launch/<name>.json`. It waits for Strata to confirm readiness before reporting success. A failed restart can leave the original server running. Inspect it with `strata launch --status`.
 
 **Reasoning effort matters.** For Qwen4, the `recover` retry that switches to low effort targets `high` and `xhigh` instructions in the first system message. With `effort_position: "end"`, the requested effort can be in a later message, so that rule need not match the request's effort. In the [examined Strata version](dev/log/issues/1/pulls/2/README.md), when there is no eligible instruction to swap, Strata can end thinking and let the model answer. With `stop`, it ends the turn immediately upon loop detection.
 

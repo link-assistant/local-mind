@@ -1,0 +1,74 @@
+[
+  {
+    "number": 289,
+    "state": "CLOSED",
+    "title": "Ensure we use latest associative stack in all places relevant in the codebase, while keeping as much backwards compatibility as possible",
+    "url": "https://github.com/link-foundation/start/issues/289"
+  },
+  {
+    "number": 280,
+    "state": "CLOSED",
+    "title": "`$` calling of agentic CLI harnesses is broken (or any full screen CLI/TUIs)",
+    "url": "https://github.com/link-foundation/start/issues/280"
+  },
+  {
+    "number": 201,
+    "state": "CLOSED",
+    "title": "$ --help / $ -h fail with 'Unknown wrapper option' (usage only shown with no arguments)",
+    "url": "https://github.com/link-foundation/start/issues/201"
+  },
+  {
+    "number": 194,
+    "state": "CLOSED",
+    "title": "Containers killed by a Docker daemon restart are reported as memory-exhaustion (cgroup-oom-killer)",
+    "url": "https://github.com/link-foundation/start/issues/194"
+  },
+  {
+    "number": 200,
+    "state": "CLOSED",
+    "title": "$ --upload-log uploads execution logs without secret sanitization",
+    "url": "https://github.com/link-foundation/start/issues/200"
+  },
+  {
+    "number": 202,
+    "state": "CLOSED",
+    "title": "Docker isolation rewrites 'sh -c <script>; more' into 'sh -c \"<script>; more\"': trailing commands, $0/$1 args and quoting folded into the -c script (exit codes lost, kill -9 recorded as exit 0)",
+    "url": "https://github.com/link-foundation/start/issues/202"
+  },
+  {
+    "number": 193,
+    "state": "CLOSED",
+    "title": "$ --resume starts the new container, then fails to save the record (lock timeout), leaving it running untracked",
+    "url": "https://github.com/link-foundation/start/issues/193"
+  },
+  {
+    "number": 209,
+    "state": "CLOSED",
+    "title": "OOM kill of the main command recorded as 'signal (SIGKILL; cause unknown)' when it happens after the last cgroup sample (exit 137, OOMKilled=true)",
+    "url": "https://github.com/link-foundation/start/issues/209"
+  },
+  {
+    "number": 160,
+    "state": "CLOSED",
+    "title": "Multi-network integration test probes a rate-limited GitHub endpoint, blocking the js-0.32.0 release",
+    "url": "https://github.com/link-foundation/start/issues/160"
+  },
+  {
+    "number": 197,
+    "state": "CLOSED",
+    "title": "Adopt the JavaScript-first standard from router#759: CI gate, behavior parity, build load, agent rules",
+    "url": "https://github.com/link-foundation/start/issues/197"
+  },
+  {
+    "number": 146,
+    "state": "CLOSED",
+    "title": "Check for all false positives and errors in CI/CD and fix them all",
+    "url": "https://github.com/link-foundation/start/issues/146"
+  },
+  {
+    "number": 130,
+    "state": "CLOSED",
+    "title": "--isolation alias for --isolated",
+    "url": "https://github.com/link-foundation/start/issues/130"
+  }
+]

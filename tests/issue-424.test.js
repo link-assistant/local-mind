@@ -120,19 +120,34 @@ describe('workflow decisions', () => {
     validate(partial + bullet);
     assert.equal(extractBrokenLinks(partial + bullet, true).urls.length, 1);
   });
-  it('flags browser drift after the coordinated upgrade and tracks Bun', async () => {
-    assert.ok(
-      toolPins().some(
-        ([name, version]) => name === 'bun' && version === '1.5.0'
-      )
-    );
+  it('checks each package root, Bun and the workflow browser pins for drift', async () => {
+    const pins = Object.fromEntries(toolPins());
+    assert.equal(pins.bun, '1.5.0');
+    assert.equal(pins['browser-commander'], '0.38.0');
+    for (const name of [
+      'start-command',
+      'links-notation',
+      'command-stream',
+      'lino-arguments',
+      'vite',
+      'react',
+      '@zip.js/zip.js',
+      '@electron/asar',
+      'node-gyp',
+      'minimatch',
+      'tar',
+      'unzip-stream',
+    ]) {
+      assert.match(pins[name], /^\d+\.\d+\.\d+$/);
+    }
+    assert.equal(pins.rimraf, undefined);
     for (const [version, status] of [
-      ['0.37.2', undefined],
-      ['0.38.0', 'drift'],
+      ['0.38.0', undefined],
+      ['0.39.0', 'drift'],
       ['invalid', 'lookup failed'],
     ]) {
       const [result] = await compareTools(
-        [['browser-commander', '0.37.2']],
+        [['browser-commander', pins['browser-commander']]],
         () => globalThis.Response.json({ name: 'browser-commander', version })
       );
       assert.equal(result?.status, status);

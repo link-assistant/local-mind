@@ -10,7 +10,7 @@ const options = {
   model: string,
   port: string,
   context: string,
-  access: { ...string, default: 'local' },
+  access: string,
   'reasoning-loop-recovery': string,
   restart: flag,
 };
@@ -171,6 +171,7 @@ export function parseLaunch(args) {
       ...options,
       config: { ...string, short: 'c' },
       'dry-run': flag,
+      verbose: flag,
       yes: flag,
       'no-tui': flag,
     },
@@ -186,5 +187,11 @@ export function parseLaunch(args) {
     argv: values,
     configuration: readOptions(values.config),
   });
-  return { dryRun: values['dry-run'], launch: plan(backend, settings) };
+  // A parseArgs default would look like an explicit CLI override.
+  settings.access ??= 'local';
+  return {
+    verbose: values.verbose || process.env.LOCAL_MIND_DEBUG === '1',
+    dryRun: values['dry-run'],
+    launch: plan(backend, settings),
+  };
 }

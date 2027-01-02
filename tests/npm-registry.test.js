@@ -1,7 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, readFileSync, mkdtempSync, rmSync } from 'node:fs';
+import {
+  existsSync,
+  writeFileSync,
+  readFileSync,
+  mkdtempSync,
+  rmSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { itUnless, sandboxed, noPosixShell } from './helpers/skip.js';
 import assert from 'node:assert/strict';
 import { checkNpmVersion } from '../scripts/wait-for-npm.mjs';
@@ -113,7 +119,7 @@ describe('release npm registry usage', () => {
 });
 
 itUnless(sandboxed, noPosixShell)(
-  'installs the packed CLI offline and prints help',
+  'installs the packed CLI offline and launches a backend',
   () => {
     const cwd = mkdtempSync(join(tmpdir(), 'cli-pack-'));
     try {
@@ -148,13 +154,39 @@ itUnless(sandboxed, noPosixShell)(
         ],
         { ...options, cwd }
       );
-      assert.match(
-        execFileSync(
-          join(cwd, 'node_modules', '.bin', 'example-package-name'),
-          ['--help'],
-          options
+      assert.equal(
+        existsSync(join(cwd, 'node_modules', '.bin', 'example-package-name')),
+        false
+      );
+      // A root override would hide the old runner brought in by Start's
+      // sanitizer in an ordinary consumer. Ship only its formatters.
+      assert.equal(
+        existsSync(join(cwd, 'node_modules', 'start-command')),
+        false
+      );
+      assert.equal(
+        existsSync(
+          join(
+            cwd,
+            'node_modules',
+            '@link-foundation',
+            'sensitive-data-sanitizer'
+          )
         ),
-        /Usage: example-package-name/
+        false
+      );
+      assert.equal(
+        existsSync(
+          join(
+            cwd,
+            'node_modules',
+            '@link-assistant',
+            'local-mind',
+            'bin',
+            'example-package-name.js'
+          )
+        ),
+        false
       );
       const cli = join(cwd, 'node_modules', '.bin', 'local-mind');
       const adapter = join(
@@ -167,6 +199,16 @@ itUnless(sandboxed, noPosixShell)(
       );
       assert.ok(readFileSync(adapter).length > 0);
       assert.match(execFileSync(cli, ['--help'], options), /Usage: local-mind/);
+      writeFileSync(join(cwd, 'ollama'), '#!/bin/sh\necho "$OLLAMA_HOST"\n', {
+        mode: 0o700,
+      });
+      assert.equal(
+        execFileSync(cli, ['launch', 'ollama', '--port', '11435'], {
+          ...options,
+          env: { ...process.env, PATH: cwd + delimiter + process.env.PATH },
+        }).trim(),
+        '127.0.0.1:11435'
+      );
       assert.equal(
         JSON.parse(
           execFileSync(

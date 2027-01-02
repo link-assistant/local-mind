@@ -1,9 +1,12 @@
 #!/usr/bin/env node
 
 import { readFileSync, realpathSync } from 'node:fs';
-import { fileURLToPath, URL } from 'node:url';
+import { pathToFileURL, URL } from 'node:url';
 
-import { add, multiply } from '../src/index.js';
+// Resolve relative to the target even when Deno runs an extensionless bin link.
+const entry = realpathSync(new URL(import.meta.url));
+const base = pathToFileURL(entry);
+const { add, multiply } = await import(new URL('../src/index.js', base));
 
 const COMMANDS = {
   add,
@@ -25,7 +28,7 @@ function usage() {
 }
 
 function readVersion() {
-  const packageUrl = new URL('../package.json', import.meta.url);
+  const packageUrl = new URL('../package.json', base);
   const packageJson = JSON.parse(readFileSync(packageUrl, 'utf8'));
   return packageJson.version;
 }
@@ -81,10 +84,7 @@ function isCliEntryPoint() {
   }
 
   try {
-    return (
-      realpathSync(process.argv[1]) ===
-      realpathSync(fileURLToPath(import.meta.url))
-    );
+    return realpathSync(process.argv[1]) === entry;
   } catch {
     return false;
   }
