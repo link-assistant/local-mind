@@ -446,7 +446,13 @@ export async function smokeTestPackage({
     writeFileSync(
       join(workspace, 'package.json'),
       JSON.stringify(
-        { name: 'npm-package-smoke-test', private: true, type: 'module' },
+        {
+          name: 'npm-package-smoke-test',
+          private: true,
+          type: 'module',
+          // command-stream uses ordinary processes. Never build its optional PTY.
+          allowScripts: { 'node-pty': false },
+        },
         null,
         2
       )

@@ -130,6 +130,8 @@ describe('preview helper-only changes', () => {
         'release-metadata.mjs',
         'github-actions-log.mjs',
         'update-preview-images.mjs',
+        'preview-paths.mjs',
+        'node-cli.mjs',
       ];
       for (const file of expected) {
         expect(workflow.on[event].paths).toContain(`scripts/${file}`);
@@ -153,10 +155,12 @@ itUnless(sandboxed, noPosixShell)(
         recursive: true,
       });
       copyFileSync('scripts/update-preview-images.mjs', script);
-      copyFileSync(
-        'scripts/preview-paths.mjs',
-        join(directory, 'scripts', 'preview-paths.mjs')
-      );
+      for (const helper of ['preview-paths.mjs', 'node-cli.mjs']) {
+        copyFileSync(
+          join('scripts', helper),
+          join(directory, 'scripts', helper)
+        );
+      }
       for (const [name, symbol] of [
         ['browser-commander', 'makeBrowserCommander'],
         ['playwright', 'chromium'],
@@ -186,8 +190,8 @@ itUnless(sandboxed, noPosixShell)(
           },
         });
         expect(result.status).toBe(1);
-        expect(readFileSync(calls, 'utf8').trim()).toBe(expected);
         expect(result.stderr).toContain('exited with code 9');
+        expect(readFileSync(calls, 'utf8').trim()).toBe(expected);
       }
     } finally {
       rmSync(directory, { recursive: true, force: true });

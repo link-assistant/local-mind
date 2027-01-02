@@ -16,11 +16,7 @@ import { itUnless, noPosixShell, sandboxed } from './helpers/skip.js';
 // Windows checkouts may convert tracked text to CRLF.
 const readText = (path) => readFileSync(path, 'utf8').replaceAll('\r\n', '\n');
 
-const roots = [
-  '.',
-  'examples/universal-app',
-  '.github/actions/artifact-transport',
-];
+const roots = ['.', 'examples/universal-app', 'tools/artifact-transport'];
 
 it('keeps the shared glob and minimatch releases aligned across locks', () => {
   const [root, app, action] = roots.map(
@@ -168,10 +164,7 @@ describe('CI audit regressions', () => {
 
   it('installs artifact dependencies without deprecated packages', () => {
     const lock = JSON.parse(
-      readFileSync(
-        '.github/actions/artifact-transport/package-lock.json',
-        'utf8'
-      )
+      readFileSync('tools/artifact-transport/package-lock.json', 'utf8')
     );
     assert.equal(lock.packages['node_modules/@actions/glob'], undefined);
     assert.deepEqual(

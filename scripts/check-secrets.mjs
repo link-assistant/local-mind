@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Git is the inventory, including force-added evidence. No archive is extracted.
+import { nodeCli } from './node-cli.mjs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { lstatSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -158,11 +159,10 @@ export function scanCompressed(
 }
 
 function runScanner(args, input) {
-  const result = spawnSync('secretlint', args, {
+  const result = spawnSync(...nodeCli('secretlint', args), {
     input,
     stdio: [input === undefined ? 'inherit' : 'pipe', 'inherit', 'inherit'],
     // npm exec supplies the pinned scanner with its built-in preset.
-    shell: process.platform === 'win32',
   });
   if (result.error) {
     throw result.error;

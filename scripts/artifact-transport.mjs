@@ -1,6 +1,11 @@
 import { setTimeout as delay } from 'node:timers/promises';
 
+class PendingArtifact extends Error {}
+
 export function isTransientArtifactError(error) {
+  if (error instanceof PendingArtifact) {
+    return true;
+  }
   const chain = [];
   for (let item = error; item && !chain.includes(item); item = item.cause) {
     chain.push(item);
@@ -90,29 +95,39 @@ export async function downloadArtifactsWithRetry(
   if (!/^[\w.-]+\*?$/.test(pattern)) {
     throw new Error('Artifact pattern must be a name or prefix followed by *');
   }
-  const { artifacts } = await retryArtifact(
-    () => client.listArtifacts({ latest: true }),
-    retryOptions
-  );
-  const selected = artifacts.filter((artifact) =>
-    pattern.endsWith('*')
-      ? artifact.name.startsWith(pattern.slice(0, -1))
-      : artifact.name === pattern
-  );
-  if (!selected.length) {
-    throw new Error(`Required artifacts not found: ${pattern}`);
-  }
-  for (const artifact of selected) {
-    await retryArtifact(
-      () =>
-        client.downloadArtifact(artifact.id, {
-          path: directory,
-          // The SDK verifies the downloaded archive only when given the
-          // digest recorded at upload time.
-          ...(artifact.digest ? { expectedHash: artifact.digest } : {}),
-        }),
-      retryOptions
+  const selected = await retryArtifact(async () => {
+    const { artifacts } = await client.listArtifacts({ latest: true });
+    const matches = artifacts.filter((artifact) =>
+      pattern.endsWith('*')
+        ? artifact.name.startsWith(pattern.slice(0, -1))
+        : artifact.name === pattern
     );
+    if (!matches.length) {
+      throw new PendingArtifact(`Required artifacts not found: ${pattern}`);
+    }
+    return matches;
+  }, retryOptions);
+  for (const { id, digest } of selected) {
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      throw new Error('Invalid artifact ID');
+    }
+    await retryArtifact(async () => {
+      try {
+        return await client.downloadArtifact(id, {
+          path: directory,
+          ...(digest ? { expectedHash: digest } : {}),
+        });
+      } catch (error) {
+        // The SDK repeats discovery internally. Only retry this exact ID.
+        if (
+          error.name === 'ArtifactNotFoundError' &&
+          error.message.split('\n')[0] === `No artifacts found for ID: ${id}`
+        ) {
+          throw new PendingArtifact(error.message, { cause: error });
+        }
+        throw error;
+      }
+    }, retryOptions);
   }
   return directory;
 }

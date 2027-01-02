@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { nodeCli } from './node-cli.mjs';
 import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -62,7 +63,8 @@ export function validatePackReport(report, budget = MAX_TARBALL_BYTES) {
 
 export function checkNpmTarballSize({
   cwd = '.',
-  run = execFileSync,
+  run = (command, args, options) =>
+    execFileSync(...nodeCli(command, args), options),
   destination,
 } = {}) {
   const output = run(
@@ -78,7 +80,6 @@ export function checkNpmTarballSize({
       encoding: 'utf8',
       maxBuffer: 16 * 1024 * 1024,
       env: { ...process.env, npm_config_loglevel: 'silent' },
-      shell: process.platform === 'win32',
     }
   );
   const reports = validatePackReport(JSON.parse(output));

@@ -23,6 +23,7 @@
  */
 /* global document, window, URL */
 
+import { nodeCli } from './node-cli.mjs';
 import { spawn } from 'node:child_process';
 import { createServer } from 'node:http';
 import { copyFile, mkdir, readFile, stat } from 'node:fs/promises';
@@ -93,8 +94,7 @@ function parseArgs(argv) {
 function runNpm(args, cwd) {
   return new Promise((resolve, reject) => {
     log(`running npm ${args.join(' ')} (cwd=${cwd})`);
-    const npmCommand = process.platform === 'win32' ? 'npm.cmd' : 'npm';
-    const child = spawn(npmCommand, args, {
+    const child = spawn(...nodeCli('npm', args), {
       cwd,
       stdio: 'inherit',
       env: process.env,

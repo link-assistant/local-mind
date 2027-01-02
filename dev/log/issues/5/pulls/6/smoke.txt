@@ -1,0 +1,15 @@
+[smoke-test] Workspace: /tmp/npm-smoke-KVNidp
+[smoke-test] Installing @link-assistant/local-mind@0.13.0 from npm (attempt 1/1)
+
+added 49 packages in 9s
+[smoke-test] Checking library entry point
+library OK: imported exports add, delay, multiply
+[smoke-test] Checking CLI entry point: local-mind --help
+[smoke-test] Usage: local-mind launch <strata|llama.cpp|vllm|ollama> [options]
+
+  --model NAME           Strata build, GGUF path or vLLM model (omit for Ollama)
+  --port PORT            Server port (1–65535)
+  --context TOKENS       Positive context length
+[smoke-test] CLI OK: local-mind
+[smoke-test] No HTTP server smoke test configured; skipping
+[smoke-test] All configured entry points verified for @link-assistant/local-mind@0.13.0

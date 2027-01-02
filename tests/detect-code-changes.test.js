@@ -220,6 +220,7 @@ describe('detect-code-changes CLI', () => {
 
   for (const [filePath, expectedOutput] of [
     ['src/relevant.mjs', 'js-changed=true\n'],
+    ['src/adapter.py', 'python-changed=true\n'],
     ['docs/relevant.md', 'docs-changed=true\n'],
   ]) {
     itUnless(sandboxed)(
@@ -393,6 +394,30 @@ function spawnGit(root, args) {
 }
 
 describe('detect-code-changes event ranges', () => {
+  for (const command of ['echo "[]"', 'exit 1', 'echo malformed']) {
+    itUnless(sandboxed, noPosixShell)(
+      `widens hosted pushes without verified history (${command})`,
+      () => {
+        const { root, codeSha, headSha } = createMultiCommitFixture();
+        try {
+          writeFileSync(path.join(root, 'gh'), `#!/bin/sh\n${command}\n`, {
+            mode: 0o755,
+          });
+          const { outputs, result } = runDetectCodeChanges(root, 'push', {
+            GITHUB_REPOSITORY: 'example/demo',
+            GITHUB_BEFORE_SHA: codeSha,
+            GITHUB_AFTER_SHA: headSha,
+            PATH: `${root}:${process.env.PATH}`,
+          });
+          expect(result.status).toBe(0);
+          expect(result.stdout).toContain('Checking all tracked files');
+          expect(outputs).toContain('js-changed=true');
+        } finally {
+          rmSync(root, { recursive: true, force: true });
+        }
+      }
+    );
+  }
   itUnless(sandboxed, noPosixShell)(
     'includes a failed code push before a docs-only push',
     () => {

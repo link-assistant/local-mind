@@ -15,7 +15,7 @@ function securityJobs(needs, event) {
   if (
     !Array.isArray(languages) ||
     languages.some(
-      (lang) => !['javascript-typescript', 'actions'].includes(lang)
+      (lang) => !['javascript-typescript', 'actions', 'python'].includes(lang)
     )
   ) {
     throw new Error('Invalid language selection');
@@ -49,7 +49,7 @@ function prJobs(needs, action) {
   const outputs = needs['detect-changes']?.outputs;
   const jobs = ['detect-changes', 'version-check', 'docker-build'];
   const code = flag(outputs, 'any-code-changed');
-  if (flag(outputs, 'js-changed')) {
+  if (flag(outputs, 'js-changed') || flag(outputs, 'python-changed')) {
     jobs.push('test-compilation');
   }
   if (flag(outputs, 'docs-changed')) {
@@ -111,11 +111,69 @@ export function requiredJobs(needs, env) {
   return jobs;
 }
 
+// Only explain a skip with a failed direct dependency. The gate always
+// fails for that dependency, and a missing job remains a separate error.
+const fastChecks = ['lint', 'test-compilation', 'check-file-line-limits'];
+const releaseChecks = [
+  ...fastChecks,
+  'detect-changes',
+  'changeset-check',
+  'version-check',
+  'docker-build',
+  'test',
+  'validate-docs',
+  'release-preflight',
+  'npm-audit',
+];
+export const prerequisites = {
+  test: [...fastChecks, 'changeset-check', 'detect-changes'],
+  release: releaseChecks,
+  'instant-release': releaseChecks,
+  'changeset-pr': fastChecks,
+  'docker-publish-config': [
+    'release',
+    'instant-release',
+    'release-preflight',
+    'npm-audit',
+  ],
+  'docker-publish-build': ['docker-publish-config'],
+  'docker-publish': [
+    'docker-publish-build',
+    'docker-publish-config',
+    'npm-audit',
+  ],
+  'pages-deploy': ['web-build', 'pages-prerequisite'],
+  'preview-regen': ['preview-tools'],
+  'dependency-review': ['dependency-graph'],
+};
+
+function reportSkips(needs, required = '') {
+  for (const job of new Set(required.split(/\s+/).filter(Boolean))) {
+    if (needs[job] && needs[job].result !== 'skipped') {
+      continue;
+    }
+    const deps = job.startsWith('rust-')
+      ? ['javascript-first']
+      : (prerequisites[job] ?? []);
+    const blockers = deps.filter((name) => needs[name]?.result === 'failure');
+    if (needs[job] && blockers.length) {
+      console.error(
+        `::notice::${job} blocked by failed checks: ${blockers.join(', ')}`
+      );
+    } else {
+      console.log(job);
+    }
+  }
+}
+
 if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  console.log(
-    requiredJobs(JSON.parse(process.env.NEEDS_JSON), process.env).join(' ')
-  );
+  const needs = JSON.parse(process.env.NEEDS_JSON);
+  if (process.argv[2] === 'skips') {
+    reportSkips(needs, process.env.REQUIRED_SUCCESS_JOBS);
+  } else {
+    console.log(requiredJobs(needs, process.env).join(' '));
+  }
 }

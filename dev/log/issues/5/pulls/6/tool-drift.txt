@@ -1,0 +1,14 @@
+{
+  pin: '@zip.js/zip.js@2.39.0',
+  latest: '2.41.0',
+  reason: undefined,
+  status: 'drift'
+}
+::warning::Update @zip.js/zip.js@2.39.0 to 2.41.0
+{
+  pin: 'secretlint@15.6.0',
+  latest: '15.7.1',
+  reason: undefined,
+  status: 'drift'
+}
+::warning::Update secretlint@15.6.0 to 15.7.1

@@ -35,6 +35,9 @@ export function scanners(files) {
   ) {
     languages.push('actions');
   }
+  if (all || files.some((file) => file.endsWith('.py'))) {
+    languages.push('python');
+  }
   return { languages, dependencies };
 }
 

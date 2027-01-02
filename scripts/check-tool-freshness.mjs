@@ -18,7 +18,7 @@ export function toolPins() {
   for (const dir of [
     '.',
     'examples/universal-app',
-    '.github/actions/artifact-transport',
+    'tools/artifact-transport',
   ]) {
     const { packages } = JSON.parse(
       readFileSync(`${dir}/package-lock.json`, 'utf8')

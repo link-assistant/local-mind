@@ -2,7 +2,7 @@ name: Setup Bun with one retry
 description: Require a working Bun executable
 inputs:
   bun-version:
-    description: Requested Bun version or range
+    description: Exact Bun version or major.x
     required: true
 runs:
   using: composite
@@ -28,6 +28,12 @@ runs:
         test -n "$BUN_PATH"
         actual=$("$BUN_PATH" --version)
         test -n "$actual"
-        if [[ "$REQUESTED" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+        test "$(bun --version)" = "$actual"
+        if [[ "$REQUESTED" =~ ^v?([0-9]+)\.x$ ]]; then
+          test "${actual%%.*}" = "${BASH_REMATCH[1]}"
+        elif [[ "$REQUESTED" =~ ^v?[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
           test "$actual" = "${REQUESTED#v}"
+        else
+          echo "::error::Expected an exact Bun version or major.x"
+          exit 1
         fi

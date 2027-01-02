@@ -36,7 +36,7 @@
 // - docs/ folder (documentation)
 //
 // Outputs (written to GITHUB_OUTPUT):
-//   js-changed, docs-changed, any-code-changed
+//   js-changed, python-changed, docs-changed, any-code-changed
 
 import { greenBase } from './green-base.mjs';
 import { execFileSync } from 'child_process';
@@ -259,7 +259,9 @@ function getChangedRecords() {
         after,
         process.env.GITHUB_REPOSITORY
       );
-      range = [green ?? before, after];
+      if (green || !process.env.GITHUB_REPOSITORY) {
+        range = [green ?? before, after];
+      }
     }
   } else {
     range = ['HEAD^1', 'HEAD'];
@@ -352,6 +354,10 @@ function detectChanges() {
     (file) =>
       !/^(?:docs\/case-studies|dev\/log)\//.test(file) &&
       /\.(mjs|cjs|js)$/.test(file)
+  );
+  setOutput(
+    'python-changed',
+    String(packageChangedFiles.some((file) => file.endsWith('.py')))
   );
   setOutput('js-changed', jsChanged ? 'true' : 'false');
 

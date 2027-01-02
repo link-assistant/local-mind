@@ -64,6 +64,7 @@ jobs:
     outputs:
       test-input-changed: ${{ steps.changes.outputs.test-input-changed }}
       release-metadata-changed: ${{ steps.changes.outputs.release-metadata-changed }}
+      python-changed: ${{ steps.changes.outputs.python-changed }}
       js-changed: ${{ steps.changes.outputs.js-changed }}
       docs-changed: ${{ steps.changes.outputs.docs-changed }}
       any-code-changed: ${{ steps.changes.outputs.any-code-changed }}
@@ -96,7 +97,7 @@ jobs:
     needs: [detect-changes]
     if: |
       !cancelled() &&
-      (github.event_name != 'pull_request' || needs.detect-changes.outputs.js-changed == 'true')
+      (github.event_name != 'pull_request' || needs.detect-changes.outputs.js-changed == 'true' || needs.detect-changes.outputs.python-changed == 'true')
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -110,6 +111,10 @@ jobs:
 
       - name: Check tracked JavaScript syntax
         run: bash scripts/check-mjs-syntax.sh
+
+      - name: Check tracked Python syntax
+        shell: bash
+        run: git ls-files -z '*.py' | xargs -0 -r env PYTHONPYCACHEPREFIX="$RUNNER_TEMP/pycache" python3 -m py_compile
 
   # Enforce 1500-line limit on .mjs files and release.yml
   check-file-line-limits:
@@ -251,7 +256,7 @@ jobs:
           package-manager-cache: false
 
       - name: Check for secrets
-        run: bash scripts/run-with-budget-warning.sh 150 "Secretlint scan" npx --yes -p secretlint@15.6.0 node scripts/check-secrets.mjs
+        run: bash scripts/run-with-budget-warning.sh 150 "Secretlint scan" npx --yes -p secretlint@15.7.1 node scripts/check-secrets.mjs
 
       - uses: ./.github/actions/root-cache
         if: env.FULL_LINT == 'true'
@@ -377,7 +382,7 @@ jobs:
         run: bash scripts/run-with-budget-warning.sh 210 "Project dependency install" npm ci
 
       - name: Install native CI adapter dependencies
-        run: bash scripts/run-with-budget-warning.sh 100 "Artifact SDK install" npm ci --prefix .github/actions/artifact-transport --ignore-scripts --no-audit --no-fund
+        run: bash scripts/run-with-budget-warning.sh 100 "Artifact SDK install" npm ci --prefix tools/artifact-transport --ignore-scripts --no-audit --no-fund
 
       - name: Run tests (Node.js)
         if: matrix.runtime == 'node'
@@ -398,8 +403,8 @@ jobs:
         # It is a per-test bound and does not bound the suite: 25 tests of
         # 29s each pass every per-test check. The suite budget below is
         # what bounds the whole run. On slower Intel fallback runners the
-        # serial suite can exhaust it. Overlap independent files on macOS.
-        run: bash scripts/run-with-budget-warning.sh 200 "Bun test suite" bun test --timeout 30000 ${{ runner.os == 'macOS' && '--parallel=2' || '' }}
+        # serial suite can exhaust it. Overlap independent files on macOS and Windows.
+        run: bash scripts/run-with-budget-warning.sh 200 "Bun test suite" bun test --timeout 30000 ${{ (runner.os == 'macOS' || runner.os == 'Windows') && '--parallel=2' || '' }}
 
       - name: Setup Deno
         if: matrix.runtime == 'deno'

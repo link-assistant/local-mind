@@ -16,14 +16,12 @@
  *   - changeset_count: number of changeset files found
  */
 
-import { appendFileSync, existsSync, readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { getChangesetDir, getJsRoot, parseJsRootConfig } from './js-paths.mjs';
-import {
-  getChangesetVersionTypeRegex,
-  readPackageInfo,
-} from './package-info.mjs';
+import { readPackageInfo } from './package-info.mjs';
+import { validateChangesetFile } from './changeset-file.mjs';
 
 /**
  * Write output to GitHub Actions output file
@@ -39,46 +37,6 @@ function setOutput(name, value) {
 }
 
 /**
- * Extract frontmatter from a Markdown changeset file.
- * @param {string} content
- * @returns {string | null}
- */
-function extractChangesetFrontmatter(content) {
-  const frontmatterMatch = content.match(
-    /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/
-  );
-
-  return frontmatterMatch ? frontmatterMatch[1] : null;
-}
-
-/**
- * Check whether a file name can be a changeset candidate.
- * @param {string} file
- * @returns {boolean}
- */
-function isMarkdownChangesetCandidate(file) {
-  return file.endsWith('.md') && file !== 'README.md';
-}
-
-/**
- * Check whether a Markdown file has valid changeset frontmatter.
- * @param {string} filePath
- * @param {RegExp} versionTypeRegex
- * @returns {boolean}
- */
-function hasValidChangesetFrontmatter(filePath, versionTypeRegex) {
-  try {
-    const content = readFileSync(filePath, 'utf-8');
-    const frontmatter = extractChangesetFrontmatter(content);
-
-    return frontmatter !== null && versionTypeRegex.test(frontmatter);
-  } catch (error) {
-    console.warn(`Warning: Failed to read ${filePath}: ${error.message}`);
-    return false;
-  }
-}
-
-/**
  * Count changeset files in the .changeset directory
  * @param {string} changesetDir
  * @param {string} packageName
@@ -89,17 +47,16 @@ function countChangesetFiles(changesetDir, packageName) {
     return 0;
   }
 
-  const versionTypeRegex = getChangesetVersionTypeRegex(packageName, {
-    requireQuotes: false,
-  });
-  const files = readdirSync(changesetDir);
-  const changesetFiles = files.filter(
-    (file) =>
-      isMarkdownChangesetCandidate(file) &&
-      hasValidChangesetFrontmatter(join(changesetDir, file), versionTypeRegex)
-  );
-
-  return changesetFiles.length;
+  return readdirSync(changesetDir).filter((file) => {
+    if (!file.endsWith('.md') || file === 'README.md') {
+      return false;
+    }
+    const result = validateChangesetFile(join(changesetDir, file), packageName);
+    if (!result.valid && !result.unrelated) {
+      throw new Error(`Invalid pending changeset ${file}: ${result.error}`);
+    }
+    return result.valid;
+  }).length;
 }
 
 /**

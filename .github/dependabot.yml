@@ -12,7 +12,7 @@ updates:
         '/',
         '/examples/universal-app',
         '/examples/universal-app/compat/temp-rimraf',
-        '/.github/actions/artifact-transport',
+        '/tools/artifact-transport',
       ]
     cooldown:
       default-days: 7

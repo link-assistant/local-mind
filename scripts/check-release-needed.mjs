@@ -11,7 +11,7 @@
  * npm publication and a GitHub release are independent requirements. If npm
  * already has the version but its GitHub release is missing, the next main
  * push retries publication verification and creates that release without a bump.
- * Unknown GitHub state does not trigger a release.
+ * Unknown GitHub state fails the check without triggering a release.
  *
  * Analogous to check-release-needed.rs in the Rust template.
  *
@@ -109,6 +109,11 @@ async function main() {
       );
       setOutput('should_release', 'false');
       setOutput('skip_bump', 'false');
+      if (releaseExists === null) {
+        throw new Error(
+          `Cannot confirm GitHub release ${tag}. Check API access and retry.`
+        );
+      }
     }
   } else {
     console.log(
@@ -121,5 +126,5 @@ async function main() {
 
 main().catch((error) => {
   console.error('Error:', error.message);
-  process.exit(1);
+  process.exitCode = 1;
 });

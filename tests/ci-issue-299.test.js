@@ -87,7 +87,7 @@ describe('issue 299 workflow regressions', () => {
   it('runs the pinned Secretlint CLI and checks tarball size on PRs', () => {
     const steps = workflow('release').jobs.lint.steps;
     const scan = steps.find((step) => step.name === 'Check for secrets');
-    assert.match(scan.run, /secretlint@15\.6\.0/);
+    assert.match(scan.run, /secretlint@15\.7\.1/);
     assert.doesNotMatch(scan.run, /secretlint-rule-preset-recommend@/);
     assert.match(scan.run, /node scripts\/check-secrets.mjs/);
     const gate = steps.find(
@@ -202,7 +202,7 @@ it('distinguishes scheduled npm tool drift, constraints and lookup failures', as
     await import('../scripts/check-tool-freshness.mjs');
   const pins = Object.fromEntries(toolPins());
   assert.equal(pins.prettier, '3.10.3');
-  assert.equal(pins.secretlint, '15.6.0');
+  assert.equal(pins.secretlint, '15.7.1');
   const results = await compareTools(
     [
       ['a', '1'],

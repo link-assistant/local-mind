@@ -61,7 +61,7 @@ it('routes scanner inputs and falls back to full analysis', () => {
   assert.deepEqual(scanners(['lib/a.ts']).languages, ['javascript-typescript']);
   assert.equal(scanners(['nested/package-lock.json']).dependencies, true);
   assert.deepEqual(scanners(null), {
-    languages: ['javascript-typescript', 'actions'],
+    languages: ['javascript-typescript', 'actions', 'python'],
     dependencies: true,
   });
   const workflow = parse(read('.github/workflows/security.yml'));

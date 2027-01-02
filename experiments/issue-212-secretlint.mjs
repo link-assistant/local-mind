@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 // Run the same pinned scanner as CI against finite, synthetic evidence.
+import { nodeCli } from '../scripts/node-cli.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
@@ -34,8 +35,7 @@ function verify(label, plain, zipped, expected) {
   writeFileSync(join(cwd, 'compressed.txt.gz'), gzipSync(zipped));
   git('add', '.');
   const result = spawnSync(
-    'npm',
-    [
+    ...nodeCli('npm', [
       'exec',
       '--yes',
       '--package',
@@ -43,8 +43,8 @@ function verify(label, plain, zipped, expected) {
       '--',
       'node',
       script,
-    ],
-    { cwd, encoding: 'utf8', shell: process.platform === 'win32' }
+    ]),
+    { cwd, encoding: 'utf8' }
   );
   assert.equal(
     result.status,

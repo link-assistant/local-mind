@@ -286,7 +286,7 @@ including optional platform-specific packages.
 Deno reads its own install-script policy from `deno.json`; npm's decision does
 not apply to it. Its version-pinned denial keeps the unused PTY build off.
 Every CI runtime leg pins Node 26.15.1 and installs the root and
-`.github/actions/artifact-transport` locks with `npm ci`. The Deno leg also
+`tools/artifact-transport` locks with `npm ci`. The Deno leg also
 prepares its frozen module graph with `deno test -A --parallel --no-run --frozen`
 before the timed suite, which still runs every test within its existing budget.
 
@@ -319,8 +319,7 @@ use per-commit groups and other events use per-run groups. Writers retain the
 shared repository queue with cancellation disabled. Each default-branch push
 runs the full runtime matrix, and Pipeline Status requires explicit success for
 its required checks. Pull requests compare the tested synthetic merge with its
-first parent. Push change detection widens the event range to the last successful push that is an ancestor of the event base. It preserves the full push if the API is unavailable and uses the
-tracked tree when that range is unavailable. The detector never narrows a run
+first parent. Push change detection widens the event range to the last successful push that is an ancestor of the event base. It checks the tracked tree if GitHub cannot establish a successful ancestor. Local fixtures without a repository identity can supply explicit ranges. The detector never narrows a run
 from earlier workflow results: a head SHA does not identify the tested merge.
 Git records are read with `--raw -z`, and a `.gitkeep` change is ignored only
 when every side is a regular `100644` file that is empty or holds exactly the
