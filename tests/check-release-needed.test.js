@@ -129,6 +129,7 @@ describe('complete release gate (offline HTTP)', () => {
         const result = await probe({ githubStatus });
         expect(result.outputs).toContain('should_release=false');
         expect(result.output).toContain('unknown');
+        expect(result.status).toBe(1);
       }
     );
   }
@@ -138,6 +139,7 @@ describe('complete release gate (offline HTTP)', () => {
       const result = await probe({ malformed: true });
       expect(result.outputs).toContain('should_release=false');
       expect(result.output).toContain('unknown');
+      expect(result.status).toBe(1);
     }
   );
   itUnless(sandboxed)(
@@ -146,6 +148,7 @@ describe('complete release gate (offline HTTP)', () => {
       const result = await probe({ disconnect: true });
       expect(result.outputs).toContain('should_release=false');
       expect(result.output).toContain('unknown');
+      expect(result.status).toBe(1);
     }
   );
   itUnless(sandboxed)(

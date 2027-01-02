@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - '**.py'
       - '**.js'
       - '**.jsx'
       - '**.[mc]js'
@@ -29,6 +30,7 @@ on:
       - 'scripts/run-with-budget-warning.sh'
   pull_request:
     paths:
+      - '**.py'
       - '**.js'
       - '**.jsx'
       - '**.[mc]js'
@@ -254,6 +256,7 @@ jobs:
       actions: read
       contents: read
       checks: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7.0.1
         with:
@@ -278,3 +281,9 @@ jobs:
       - name: Compare npm CI tools with the registry
         if: github.event_name == 'schedule'
         run: node scripts/check-tool-freshness.mjs
+
+      - name: Check for stalled Dependabot pull requests
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check-dependabot-health.mjs

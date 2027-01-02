@@ -141,7 +141,7 @@ describe('CI timeout policy', () => {
     );
     expect(releaseWorkflow).toContain('bun test --timeout 30000');
     expect(getStepBlock(releaseWorkflow, 'Run tests (Bun)')).toContain(
-      "${{ runner.os == 'macOS' && '--parallel=2' || '' }}"
+      "${{ (runner.os == 'macOS' || runner.os == 'Windows') && '--parallel=2' || '' }}"
     );
   });
 

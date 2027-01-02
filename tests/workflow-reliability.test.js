@@ -182,6 +182,7 @@ function createTestJobContext({
         outputs: {
           'any-code-changed': 'false',
           'js-changed': 'false',
+          'python-changed': 'false',
           'docs-changed': 'false',
           ...outputs,
         },

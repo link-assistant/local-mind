@@ -28,6 +28,10 @@ describe('issue 287 workflow coverage', () => {
         return Function(`return (${expression});`)();
       };
       assert.equal(evaluate('workflow_dispatch', false, {}), true);
+      assert.equal(
+        evaluate('pull_request', false, { 'python-changed': 'true' }),
+        true
+      );
       assert.equal(evaluate('workflow_dispatch', true, {}), false);
       assert.equal(
         evaluate('pull_request', false, {}),
@@ -36,6 +40,7 @@ describe('issue 287 workflow coverage', () => {
       assert.equal(
         evaluate('pull_request', false, {
           'js-changed': 'true',
+          'python-changed': 'false',
           'any-code-changed': 'true',
         }),
         true
@@ -99,7 +104,7 @@ describe('issue 287 workflow coverage', () => {
   for (const root of [
     '.',
     'examples/universal-app',
-    '.github/actions/artifact-transport',
+    'tools/artifact-transport',
   ]) {
     it(`replaces vulnerable modern dependency ranges in ${root} while keeping legacy APIs`, () => {
       const { packages } = JSON.parse(read(`${root}/package-lock.json`));

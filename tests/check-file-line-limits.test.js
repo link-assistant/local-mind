@@ -52,7 +52,7 @@ describe('check-file-line-limits.sh scope', () => {
 
     expect(script).toContain('LIMIT=1500');
     expect(script).toContain('WARN_THRESHOLD=1350');
-    expect(script).toContain("EXTENSIONS='js|mjs|cjs|md|yml|yaml'");
+    expect(script).toContain("EXTENSIONS='js|mjs|cjs|py|sh|md|yml|yaml'");
     expect(script).toContain('git ls-files -z');
     expect(script).toContain('git rev-parse --show-toplevel');
     expect(script).toContain('this check verified nothing');
@@ -124,11 +124,13 @@ describe('check-file-line-limits.sh', () => {
   );
 
   itUnless(sandboxed, noPosixShell)(
-    'fails .js and .cjs files over the hard limit',
+    'fails JavaScript, Python and shell files over the hard limit',
     () => {
       const root = createFixture({
         'src/too-large.js': 1501,
         'src/legacy.cjs': 1600,
+        'src/adapter.py': 1501,
+        'scripts/test.sh': 1501,
       });
 
       try {
@@ -140,6 +142,10 @@ describe('check-file-line-limits.sh', () => {
         );
         expect(result.stdout).toContain(
           'ERROR: src/legacy.cjs has 1600 lines (limit: 1500)'
+        );
+        expect(result.stdout).toContain('ERROR: src/adapter.py has 1501 lines');
+        expect(result.stdout).toContain(
+          'ERROR: scripts/test.sh has 1501 lines'
         );
         expect(result.stdout).toContain(
           'The following files exceed the 1500 line limit:'

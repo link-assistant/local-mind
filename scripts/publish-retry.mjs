@@ -58,7 +58,9 @@ const ALREADY_PUBLISHED_PATTERNS = [
  * @returns {boolean}
  */
 export function isAlreadyPublishedError(output) {
-  const lowerOutput = String(output || '').toLowerCase();
+  const lowerOutput = String(output || '')
+    .toLowerCase()
+    .replace(/\b0 packages are already published\.?/g, '');
   return ALREADY_PUBLISHED_PATTERNS.some((pattern) =>
     lowerOutput.includes(pattern)
   );

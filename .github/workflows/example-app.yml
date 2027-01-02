@@ -26,6 +26,7 @@ on:
       - 'scripts/github-api.mjs'
       - '.github/workflows/example-app.yml'
       - '.github/actions/artifact-transport/**'
+      - 'tools/artifact-transport/**'
       - 'scripts/artifact-transport.mjs'
       - 'scripts/artifact-files.mjs'
   push:
@@ -54,6 +55,7 @@ on:
       - 'scripts/github-api.mjs'
       - '.github/workflows/example-app.yml'
       - '.github/actions/artifact-transport/**'
+      - 'tools/artifact-transport/**'
       - 'scripts/artifact-transport.mjs'
       - 'scripts/artifact-files.mjs'
   workflow_dispatch:
@@ -194,7 +196,8 @@ jobs:
 
   desktop-package:
     name: Package desktop app (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    # Retain arm64 when GitHub cannot allocate the original image.
+    runs-on: ${{ matrix.os == 'macos-15' && github.triggering_actor == 'github-actions[bot]' && github.run_attempt == 2 && 'macos-26' || matrix.os }}
     timeout-minutes: 20
     concurrency:
       group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || (github.event_name == 'push' && github.sha) || github.run_id }}-desktop-package-${{ matrix.os }}
@@ -296,7 +299,7 @@ jobs:
   ios-build:
     name: Build iOS app
     if: github.event_name == 'workflow_dispatch' && vars.EXAMPLE_APP_ENABLE_IOS_BUILD == 'true'
-    runs-on: macos-15
+    runs-on: ${{ github.triggering_actor == 'github-actions[bot]' && github.run_attempt == 2 && 'macos-26' || 'macos-15' }}
     timeout-minutes: 30
     concurrency:
       group: check-${{ github.workflow }}-${{ (github.event_name == 'pull_request' && github.event.action == 'synchronize' && github.ref) || (github.event_name == 'push' && github.sha) || github.run_id }}-ios-build

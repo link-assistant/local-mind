@@ -54,7 +54,7 @@ try {
     [
       'ci',
       '--prefix',
-      '.github/actions/artifact-transport',
+      'tools/artifact-transport',
       '--ignore-scripts',
       '--no-audit',
       '--no-fund',

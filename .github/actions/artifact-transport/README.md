@@ -8,7 +8,7 @@ glob 10.5.0 with glob 15.0.21, which preserves the only API it uses,
 
 Downloads use the SDK's documented `skipDecompress` option and pass the digest
 recorded at upload time as `expectedHash`, so the SDK still verifies every
-downloaded archive. `zip.js` 2.39.0 then extracts it. The SDK's own reader,
+downloaded archive. `zip.js` 2.41.0 then extracts it. The SDK's own reader,
 unzip-stream 0.4.0, fixes the Buffer deprecation but does not check entry CRCs. zip.js has no runtime
 dependencies and supports ZIP64 and streamed decompression.
 
@@ -29,7 +29,7 @@ Password-protected or split archives are not produced by this action and are
 outside its contract. Concurrent untrusted modification of the destination is
 not supported; jobs own their output directories.
 
-Run `npm ci --prefix .github/actions/artifact-transport --ignore-scripts`, then
+Run `npm ci --prefix tools/artifact-transport --ignore-scripts`, then
 `node --pending-deprecation --throw-deprecation scripts/check-artifact-archive.mjs`.
 The probe exercises the real archive dependencies, glob exclusions, ZIP64,
 binary/empty/nested files, traversal, CRC failure, symlinks and cleanup. The
