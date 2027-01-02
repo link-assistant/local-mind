@@ -225,7 +225,7 @@ describe('Strata server configuration', () => {
       launch.reused = true;
       const calls = [];
       try {
-        const urls = await launchStrata(
+        const { urls, port } = await launchStrata(
           parseLaunch([...issue, recovery, input, '--restart']).launch,
           async (args) => {
             calls.push(args);
@@ -262,6 +262,7 @@ describe('Strata server configuration', () => {
           plan.current_instance_id,
         ]);
         assert.deepEqual(urls, launch.urls);
+        assert.equal(port, 9932);
       } finally {
         cleanup();
       }
@@ -342,6 +343,28 @@ describe('Strata server configuration', () => {
       cleanup();
     }
   });
+});
+
+it('rejects a mismatched listener before changing or restarting a reused server', async () => {
+  const { launch, plan, path, original, cleanup } = fixture();
+  try {
+    const request = parse('strata', '-c', 'examples/strata.lino', '--restart');
+    for (const url of ['http://127.0.0.1:9933', 'http://remote.invalid:9932']) {
+      const responses = [
+        { ...launch, reused: true, urls: [url] },
+        plan,
+        { restarted: true, state: 'ready' },
+      ];
+      await assert.rejects(
+        launchStrata(request, async () => responses.shift()),
+        /loopback URL for the requested port/
+      );
+      assert.equal(responses.length, 2);
+      assert.equal(readFileSync(path, 'utf8'), original);
+    }
+  } finally {
+    cleanup();
+  }
 });
 
 it('rejects a mismatched profile source even on an approved restart', async () => {
@@ -557,49 +580,57 @@ def main(args):
   return { neighbors, env, bundled };
 }
 
-itUnless(sandboxed, noPosixShell)(
-  'shows progress before completion and handles Ctrl+C without parsing an interrupted response',
-  async () => {
-    const files = fixture();
-    try {
-      const { env } = installTerminal(files);
-      const child = spawn(
-        'node',
-        [
-          'bin/local-mind.js',
-          ...issue,
-          recovery,
-          'recover',
-          '--yes',
-          '--no-tui',
-        ],
-        {
-          env: { ...env, WAIT_FOR_SIGNAL: '1' },
-        }
-      );
-      let stderr = '';
-      let sent = false;
-      child.stderr.on('data', (data) => {
-        stderr += data;
-        if (!sent && stderr.includes('Loading test model')) {
-          sent = child.kill('SIGINT');
-        }
-      });
-      const [code] = await once(child, 'close');
-      assert.equal(code, 130, stderr);
-      assert.ok(sent);
-      assert.match(stderr, /model 25% +Loading test model/);
-      assert.match(stderr, /Forwarding SIGINT/);
-      assert.match(stderr, /│ exit +130\n│ signal +SIGINT/);
-      assert.doesNotMatch(
-        stderr,
-        /Expected JSON|returned .*JSON|runtime restart --profile/
-      );
-    } finally {
-      files.cleanup();
+for (const [signal, expected] of [
+  ['SIGINT', 130],
+  ['SIGTERM', 143],
+]) {
+  itUnless(sandboxed, noPosixShell)(
+    `shows progress before completion and handles ${signal} without parsing an interrupted response`,
+    async () => {
+      const files = fixture();
+      try {
+        const { env } = installTerminal(files);
+        const child = spawn(
+          'node',
+          [
+            'bin/local-mind.js',
+            ...issue,
+            recovery,
+            'recover',
+            '--yes',
+            '--no-tui',
+          ],
+          {
+            env: { ...env, WAIT_FOR_SIGNAL: '1' },
+          }
+        );
+        let stderr = '';
+        let sent = false;
+        child.stderr.on('data', (data) => {
+          stderr += data;
+          if (!sent && stderr.includes('Loading test model')) {
+            sent = child.kill(signal);
+          }
+        });
+        const [code] = await once(child, 'close');
+        assert.equal(code, expected, stderr);
+        assert.ok(sent);
+        assert.match(stderr, /model 25% +Loading test model/);
+        assert.ok(stderr.includes(`Forwarding ${signal}`), stderr);
+        assert.match(
+          stderr,
+          new RegExp(`│ exit +${expected}\n│ signal +${signal}`)
+        );
+        assert.doesNotMatch(
+          stderr,
+          /Expected JSON|returned .*JSON|runtime restart --profile/
+        );
+      } finally {
+        files.cleanup();
+      }
     }
-  }
-);
+  );
+}
 
 itUnless(sandboxed, noPosixShell)(
   'applies recovery before the first start and confines writes to the exact profile',

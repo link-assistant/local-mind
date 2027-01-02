@@ -63,23 +63,8 @@ function reportResponse(response, trace) {
   }
 }
 
-function checkListener(urls, args, trace) {
-  // All supported Strata access modes advertise a loopback URL. Never
-  // probe a LAN address, tunnel or arbitrary host from a child response.
-  const loopback = /^http:\/\/127\.0\.0\.1:(\d+)\/?$/;
-  const endpoint =
-    Array.isArray(urls) && urls.find((url) => loopback.test(url));
-  const port = Number(loopback.exec(endpoint)?.[1]);
-  const index = args.indexOf('--port');
-  if (
-    !port ||
-    port > 65535 ||
-    (index !== -1 && port !== Number(args[index + 1]))
-  ) {
-    throw new Error(
-      'Strata did not return a loopback URL for the requested port. Check strata launch --status.'
-    );
-  }
+function checkListener(port, trace) {
+  const endpoint = `http://127.0.0.1:${port}`;
   trace.log(`check  Connecting to ${endpoint}`);
   return new Promise((resolve, reject) => {
     const socket = createConnection({ host: '127.0.0.1', port });
@@ -106,12 +91,12 @@ export async function execute(launch, verbose = false) {
     return (await trace.run(launch)).exitCode;
   }
   const terminal = strataTerminal(launch.recovery, verbose);
-  const urls = await launchStrata(
+  const { urls, port } = await launchStrata(
     launch,
     (args) => strataJson(terminal, args, trace),
     trace.log
   );
-  await checkListener(urls, launch.args, trace);
+  await checkListener(port, trace);
   console.log(
     `Strata is serving at ${urls.join(', ')} (reasoning_loop_recovery=${launch.recovery})`
   );
