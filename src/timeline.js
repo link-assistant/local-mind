@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { setInterval, clearInterval } from 'node:timers';
 import { command } from 'command-stream/process-runner';
-import { createStartBlock, createFinishBlock } from 'start-command/timeline';
+import { createStartBlock, createFinishBlock } from './start-formatters.js';
 
 // Display argv without evaluating it. Keep a control character in a filename
 // from starting a new timeline entry or issuing terminal escape sequences.

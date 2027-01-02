@@ -48,7 +48,7 @@ The adapter sends progress to stderr while reserving stdout for Strata's JSON. L
 
 If a launch takes time, the timeline reports elapsed time every 15 seconds while waiting for a Strata JSON response. A first launch can download tens of gigabytes and tune the model before it listens. Check `strata launch --status` and `strata logs --follow` in another terminal. Ctrl+C stops the current command with status 130. Check the status of any background service separately.
 
-For diagnostics, add `--verbose` or set `LOCAL_MIND_DEBUG=1`. This includes stream settings, interpreter and Terminal versions for recovery, response sizes and a Python stack trace after a minute in a slow adapter stage. To save a trace, run `./strata_launch.sh 2>launch.txt` with that setting. The CLI disables command-stream’s global tracing because it can print the full child environment. Review paths, model identifiers and backend messages before sharing the file.
+For diagnostics, add `--verbose` or set `LOCAL_MIND_DEBUG=1`. This includes stream settings, interpreter and Terminal versions for recovery, response sizes and a Python stack trace after a minute in a slow adapter stage. To save a trace, run `./strata_launch.sh 2>launch.txt` with that setting. Local Mind disables command-stream tracing for each launch and preserves the child’s own trace settings. The published package bundles Start’s timeline formatters without installing its CLI or log sanitizer. Review paths, model identifiers and backend messages before sharing the file.
 
 ## Configuration
 

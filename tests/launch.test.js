@@ -14,6 +14,8 @@ import {
 import { tmpdir } from 'node:os';
 import { delimiter, join } from 'node:path';
 import { describe, it } from 'test-anywhere';
+import * as start from 'start-command/timeline';
+import * as bundled from '../src/start-formatters.js';
 import { parseLaunch } from '../src/launch.js';
 import { launchStrata } from '../src/strata.js';
 import { itUnless, noPosixShell, sandboxed } from './helpers/skip.js';
@@ -36,6 +38,29 @@ const recovery = '--reasoning-loop-recovery';
 const parse = (...args) => parseLaunch(['launch', ...args]).launch;
 const example = () => parse('strata', '--config', 'examples/strata.lino');
 const hash = (bytes) => createHash('sha256').update(bytes).digest('hex');
+
+it('ships the same timeline as Start for launches, failures and signals', () => {
+  const session = { sessionId: 'test', timestamp: '2027-01-01T00:00:00Z' };
+  const header = { ...session, command: 'ollama serve' };
+  assert.equal(
+    bundled.createStartBlock(header),
+    start.createStartBlock(header)
+  );
+  for (const [exitCode, signal] of [
+    [0],
+    [23],
+    [130, 'SIGINT'],
+    [143, 'SIGTERM'],
+  ]) {
+    for (const durationMs of [0, 21, 15000, 115000]) {
+      const result = { ...session, durationMs, exitCode, signal };
+      assert.equal(
+        bundled.createFinishBlock(result),
+        start.createFinishBlock(result)
+      );
+    }
+  }
+});
 
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'local-mind-'));
@@ -395,7 +420,7 @@ itUnless(sandboxed, noPosixShell)(
     try {
       writeFileSync(
         join(dir, 'ollama'),
-        '#!/bin/sh\necho "$OLLAMA_HOST $OLLAMA_CONTEXT_LENGTH"\n',
+        '#!/bin/sh\ntest "$COMMAND_STREAM_TRACE" = true || exit 8\necho "$OLLAMA_HOST $OLLAMA_CONTEXT_LENGTH"\n',
         { mode: 0o700 }
       );
       const env = {
