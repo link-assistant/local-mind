@@ -1,0 +1,74 @@
+January 2, 2027. Dependency, prior pin or lock, current registry or release tag.
+@changesets/cli 3.2.0 3.2.0
+@eslint/js 10.0.1 10.0.1
+eslint 10.17.0 10.17.0
+eslint-config-prettier 10.3.0 10.3.0
+eslint-plugin-prettier 5.5.7 5.5.7
+husky 9.1.7 9.1.7
+jscpd 5.5.0 5.5.0
+lint-staged 17.7.1 17.7.1
+prettier 3.10.3 3.10.3
+semver 7.8.6 7.8.6
+test-anywhere 0.9.1 0.9.1
+yaml 2.9.1 2.9.1
+browser-commander 0.38.0 0.38.0
+playwright 1.66.1 1.66.1
+bun 1.5.0 1.5.0
+secretlint 15.5.0 15.6.0
+command-stream 4.1.1 4.1.2
+links-notation 0.36.0 0.36.0
+lino-arguments 0.4.1 0.4.1
+minimatch 11.0.33 11.0.33
+peggy 5.1.1 5.1.1
+@capacitor/android 9.2.1 9.2.1
+@capacitor/core 9.2.1 9.2.1
+@capacitor/ios 9.2.1 9.2.1
+react 19.3.1 19.3.1
+react-dom 19.3.1 19.3.1
+@capacitor/cli 9.2.1 9.2.1
+@vitejs/plugin-react 6.4.0 6.4.0
+electron 45.8.3 45.8.3
+electron-builder 26.18.0 26.18.0
+vite 8.4.6 8.4.6
+@electron/asar 4.3.4 4.3.4
+global-agent 4.1.11 4.1.11
+node-gyp 13.2.0 13.2.0
+tar 8.2.4 8.2.5
+electron-winstaller 5.4.4 5.4.4
+fsevents 2.3.3 2.3.3
+@actions/artifact 6.3.1 6.3.1
+@actions/core 3.0.1 3.0.1
+@zip.js/zip.js 2.38.0 2.39.0
+glob 15.0.21 15.0.21
+glob-parent 7.0.0 7.0.0
+unzip-stream 0.4.0 0.4.0
+start-command 1.3.0 1.3.0
+js-yaml 4.4.0 5.7.0
+npm 12.2.3 12.2.3
+node 26.15.1 27.0.0-alpha.0.6.0
+deno 2.9.10 2.9.10
+
+actions/cache v6.1.0 v6.1.0 https://github.com/actions/cache/releases/tag/v6.1.0
+actions/checkout v7.0.1 v7.0.1 https://github.com/actions/checkout/releases/tag/v7.0.1
+actions/configure-pages v6.0.0 v6.0.0 https://github.com/actions/configure-pages/releases/tag/v6.0.0
+actions/dependency-review-action v5.0.1 v5.0.1 https://github.com/actions/dependency-review-action/releases/tag/v5.0.1
+actions/setup-java v6.3.0 v6.3.0 https://github.com/actions/setup-java/releases/tag/v6.3.0
+actions/setup-node v7.2.0 v7.2.0 https://github.com/actions/setup-node/releases/tag/v7.2.0
+android-actions/setup-android v4.0.4 v4.0.4 https://github.com/android-actions/setup-android/releases/tag/v4.0.4
+denoland/setup-deno v2.0.5 v2.0.5 https://github.com/denoland/setup-deno/releases/tag/v2.0.5
+docker/build-push-action v7.4.0 v7.4.0 https://github.com/docker/build-push-action/releases/tag/v7.4.0
+docker/login-action v4.8.0 v4.8.0 https://github.com/docker/login-action/releases/tag/v4.8.0
+docker/metadata-action v6.2.0 v6.2.0 https://github.com/docker/metadata-action/releases/tag/v6.2.0
+docker/setup-buildx-action v4.4.1 v4.4.1 https://github.com/docker/setup-buildx-action/releases/tag/v4.4.1
+github/codeql-action v4.39.7 codeql-bundle-v2.27.7 https://github.com/github/codeql-action/releases/tag/codeql-bundle-v2.27.7
+oven-sh/setup-bun v2.2.0 v2.2.0 https://github.com/oven-sh/setup-bun/releases/tag/v2.2.0
+peter-evans/create-pull-request v8.1.6 v8.1.7 https://github.com/peter-evans/create-pull-request/releases/tag/v8.1.7
+zizmorcore/zizmor-action v0.10.0 v0.10.0 https://github.com/zizmorcore/zizmor-action/releases/tag/v0.10.0
+rhysd/actionlint v1.7.12 v1.7.12 https://github.com/rhysd/actionlint/releases/tag/v1.7.12
+lycheeverse/lychee lychee-v0.25.0 lychee-v0.25.0 https://github.com/lycheeverse/lychee/releases/tag/lychee-v0.25.0
+zizmorcore/zizmor v1.34.0 v1.34.0 https://github.com/zizmorcore/zizmor/releases/tag/v1.34.0
+link-foundation/start js-v1.3.0 rust-v1.3.9 https://github.com/link-foundation/start/releases/tag/rust-v1.3.9
+link-foundation/command-stream js-v4.1.1 js-v4.1.2 https://github.com/link-foundation/command-stream/releases/tag/js-v4.1.2
+Niko1221/Strata v0.2.49 v0.2.49 https://github.com/Niko1221/Strata/releases/tag/v0.2.49
+cli/cli v2.108.0 v2.108.0 https://github.com/cli/cli/releases/tag/v2.108.0
+docker/buildx v0.39.1 v0.39.1 https://github.com/docker/buildx/releases/tag/v0.39.1

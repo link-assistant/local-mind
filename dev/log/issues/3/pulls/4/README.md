@@ -1,6 +1,6 @@
 # Launch investigation for issue 3 and PR 4
 
-See the [dependency review and updated verification](dependency-review.md) for the follow-up, including the switch to Start 1.3.0 and new probes on two Terminal releases.
+See the [dependency review and updated verification](dependency-review.md) for both follow-ups, including the [January 2 consumer and launcher checks](dependency-review.md#january-2-follow-up).
 
 ## Sequence and evidence
 
