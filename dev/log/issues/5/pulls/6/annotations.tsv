@@ -1,0 +1,11 @@
+165056440027	failure		The job was not acquired by Runner of type hosted even after multiple attempts
+165056440027	notice		Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+165061519944	failure		Process completed with exit code 1.
+165061519944	failure	Hosted runner not acquired	Test runtimes (macos-15, node). GitHub could not provide a runner, so no code ran. rerun-unacquired.yml can retry the current run at most twice when acquisition is the only failure. Inspect other failures before any manual retry.
+165061519944	failure	Pipeline failed	Failing jobs: test
+165061519944	failure	Required checks did not run	release
+165054918261	failure		The job was not acquired by Runner of type hosted even after multiple attempts
+165054918261	notice		Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+165060784318	failure		Process completed with exit code 1.
+165060784318	failure	Hosted runner not acquired	Package desktop app (macos-15). GitHub could not provide a runner, so no code ran. rerun-unacquired.yml can retry the current run at most twice when acquisition is the only failure. Inspect other failures before any manual retry.
+165060784318	failure	Pipeline failed	Failing jobs: desktop-package

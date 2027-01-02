@@ -1,0 +1,40 @@
+▶ complete release gate (offline HTTP)
+  ✔ repairs a missing GitHub release for an npm-published version without bumping (90.305084ms)
+  ✔ does not release when both npm and GitHub already have the version (78.361417ms)
+  ✔ uses the same language-prefixed tag as release creation (75.704375ms)
+  ✖ does not release on an unknown GitHub result (401) (80.024042ms)
+  ✖ does not release on an unknown GitHub result (403) (88.427084ms)
+  ✖ does not release on an unknown GitHub result (429) (70.316708ms)
+  ✖ does not release on an unknown GitHub result (500) (60.173792ms)
+  ✖ does not release on a malformed GitHub response (62.693666ms)
+  ✖ does not release on a GitHub network failure (41.029667ms)
+  ✔ still releases an unpublished npm version without bumping (37.722792ms)
+  ✔ processes changesets without making remote lookups (17.230958ms)
+✖ complete release gate (offline HTTP) (703.395751ms)
+✔ recovers staged pages without bumping (119.795375ms)
+npm tarball "fixture": 135/164626432 compressed bytes
+▶ release evidence
+  ✖ keeps auth failures out of registry polling after a zero-count summary (0.992209ms)
+  ✖ explicitly denies unused native PTY scripts in the clean consumer (1.232625ms)
+  ✔ packs to a literal directory containing shell punctuation (313.605417ms)
+  ✖ preserves both fragments for invalid header other: patch (29.851417ms)
+  ✖ preserves both fragments for invalid header fixture: minor
+fixture: major (27.463166ms)
+  ✖ preserves both fragments for invalid header fixture: major
+other: minor (26.337875ms)
+✖ release evidence (400.414584ms)
+▶ workflow coverage
+  ✖ retries eventual visibility while keeping the exact artifact and digest (0.345958ms)
+  ✖ scans the Python adapter and includes it in both event filters (0.560417ms)
+  ✖ schedules updates for each npm lock outside the restricted .github tree (13.672041ms)
+  ✖ validates multiline needs and all triggered workflow gates (19.214416ms)
+  ✖ distinguishes a blocked release from an unrelated required skip (51.308542ms)
+✖ workflow coverage (85.391083ms)
+ℹ tests 23
+ℹ suites 3
+ℹ pass 7
+ℹ fail 16
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 871.072958

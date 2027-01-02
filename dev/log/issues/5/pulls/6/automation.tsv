@@ -1,0 +1,163 @@
+path	main vs JavaScript	main vs Python
+.github/actionlint.yaml	-	template only
+.github/actions/artifact-transport/README.md	different	local only
+.github/actions/artifact-transport/action.yml	same	local only
+.github/actions/artifact-transport/extract.mjs	same	local only
+.github/actions/artifact-transport/index.mjs	same	local only
+.github/actions/artifact-transport/package-lock.json	different	local only
+.github/actions/artifact-transport/package.json	different	local only
+.github/actions/artifact-transport/run/action.yml	same	local only
+.github/actions/artifact-transport/search.mjs	same	local only
+.github/actions/artifact/action.yml	-	template only
+.github/actions/artifact/dist/835.index.mjs	-	template only
+.github/actions/artifact/dist/extract.py	-	template only
+.github/actions/artifact/dist/index.mjs	-	template only
+.github/actions/artifact/dist/licenses.txt	-	template only
+.github/actions/artifact/extract.py	-	template only
+.github/actions/artifact/files.mjs	-	template only
+.github/actions/artifact/index.mjs	-	template only
+.github/actions/artifact/package-lock.json	-	template only
+.github/actions/artifact/package.json	-	template only
+.github/actions/artifact/transport.mjs	-	template only
+.github/actions/deploy-pages/action.yml	-	template only
+.github/actions/deploy-pages/deploy.mjs	-	template only
+.github/actions/deploy-pages/index.mjs	-	template only
+.github/actions/publish-dockerhub/action.yml	same	local only
+.github/actions/root-cache/action.yml	same	local only
+.github/actions/setup-buildx-resilient/action.yml	same	local only
+.github/actions/setup-bun/action.yml	same	local only
+.github/codeql/accepted-findings.json	same	local only
+.github/codeql/codeql-config.yml	same	different
+.github/dependabot.yml	same	different
+.github/workflows/dependabot-health.yml	-	template only
+.github/workflows/dependency-audit.yml	-	template only
+.github/workflows/docs.yml	-	template only
+.github/workflows/example-app.yml	different	local only
+.github/workflows/javascript-first-example.yml	same	local only
+.github/workflows/javascript-first-gate.yml	same	local only
+.github/workflows/links.yml	same	different
+.github/workflows/npm-lock-audit.yml	same	local only
+.github/workflows/release.yml	different	different
+.github/workflows/rerun-unacquired.yml	same	different
+.github/workflows/security.yml	same	different
+.github/workflows/workflows.yml	same	different
+.github/zizmor.yml	same	different
+.husky/pre-commit	same	local only
+scripts/artifact-files.mjs	same	local only
+scripts/artifact-transport.mjs	same	local only
+scripts/audit-npm-locks.sh	-	template only
+scripts/audit_dependencies.py	-	template only
+scripts/bootstrap-dependencies.mjs	same	local only
+scripts/build-start-formatters.mjs	local only	local only
+scripts/bump_version.py	-	template only
+scripts/changeset-version.mjs	same	local only
+scripts/check-artifact-archive.mjs	same	local only
+scripts/check-changesets.mjs	same	local only
+scripts/check-ci-workflows.mjs	same	local only
+scripts/check-codeql-results.mjs	same	local only
+scripts/check-codeql-upload.sh	-	template only
+scripts/check-dependency-graph.sh	different	different
+scripts/check-deprecated-packages.mjs	same	different
+scripts/check-desktop-compat.mjs	same	local only
+scripts/check-desktop-payload.sh	same	local only
+scripts/check-docker-build.mjs	same	local only
+scripts/check-docker-publish.mjs	same	local only
+scripts/check-file-line-limits.sh	same	local only
+scripts/check-javascript-syntax.mjs	same	local only
+scripts/check-links.sh	-	template only
+scripts/check-mjs-syntax.sh	same	local only
+scripts/check-npm-tarball-size.mjs	same	local only
+scripts/check-package-manager.mjs	same	local only
+scripts/check-pages.sh	same	local only
+scripts/check-pipeline-status.sh	same	different
+scripts/check-preview-tools.sh	same	local only
+scripts/check-release-identity.mjs	same	local only
+scripts/check-release-needed.mjs	same	local only
+scripts/check-required-docs.sh	same	different
+scripts/check-secrets.mjs	same	local only
+scripts/check-staged-formatting.mjs	same	local only
+scripts/check-status-gate-covers-all-jobs.mjs	same	local only
+scripts/check-stored-analysis.mjs	same	local only
+scripts/check-tool-freshness.mjs	different	local only
+scripts/check-version.mjs	same	local only
+scripts/check-web-archive.mjs	same	local only
+scripts/check_codeql_results.py	-	template only
+scripts/check_dependabot_health.py	-	template only
+scripts/check_dist_size.py	-	template only
+scripts/check_file_size.py	-	template only
+scripts/check_release.py	-	template only
+scripts/check_web_archive.py	-	template only
+scripts/check_zizmor_compatibility.py	-	template only
+scripts/create-github-release.mjs	same	local only
+scripts/create-manual-changeset.mjs	same	local only
+scripts/create_github_release.py	-	template only
+scripts/create_manual_changeset.py	-	template only
+scripts/debug-print.mjs	same	local only
+scripts/deploy-pages.mjs	same	local only
+scripts/detect-code-changes.mjs	same	local only
+scripts/detect_code_changes.py	-	template only
+scripts/format-github-release.mjs	same	local only
+scripts/format-release-notes-helpers.mjs	same	local only
+scripts/format-release-notes.mjs	same	local only
+scripts/format_release_notes.py	-	template only
+scripts/github-actions-log.mjs	same	local only
+scripts/github-api-evidence.mjs	same	local only
+scripts/github-api.mjs	same	local only
+scripts/github-release-state.mjs	same	local only
+scripts/github_cli.py	-	template only
+scripts/green-base.mjs	same	local only
+scripts/install-git-hooks.mjs	same	local only
+scripts/install-lychee.sh	same	different
+scripts/install-python-dependencies.sh	-	template only
+scripts/instant-version-bump.mjs	same	local only
+scripts/js-paths.mjs	same	local only
+scripts/land-via-pull-request.mjs	same	local only
+scripts/lint-changed-files.mjs	same	local only
+scripts/lint.mjs	same	local only
+scripts/lychee-report.mjs	same	local only
+scripts/lychee_report.py	-	template only
+scripts/markdown-lines.mjs	same	local only
+scripts/merge-changesets.mjs	same	local only
+scripts/npm-audit-report.mjs	same	local only
+scripts/npm-registry.mjs	same	local only
+scripts/package-info.mjs	same	local only
+scripts/pr-comparison.mjs	same	local only
+scripts/preflight-credentials.sh	same	different
+scripts/prepare-codecov-signer.sh	-	template only
+scripts/preview-paths.mjs	same	local only
+scripts/publish-failure-classifier.mjs	same	local only
+scripts/publish-retry.mjs	same	local only
+scripts/publish-to-npm.mjs	same	local only
+scripts/publish_to_pypi.py	-	template only
+scripts/push-failure-classifier.mjs	same	local only
+scripts/push-main-with-rebase-retry.mjs	same	local only
+scripts/read-job-cancel-in-progress.sh	same	different
+scripts/read_manifest.py	-	template only
+scripts/recheck-broken-links.mjs	same	local only
+scripts/recheck_broken_links.py	-	template only
+scripts/release-metadata.mjs	same	local only
+scripts/release-naming.mjs	same	local only
+scripts/release-publication.mjs	same	local only
+scripts/release_naming.py	-	template only
+scripts/required-jobs.mjs	different	local only
+scripts/rerun-unacquired.mjs	same	local only
+scripts/rerun_unacquired.py	-	template only
+scripts/retry-install.sh	same	local only
+scripts/retry-npm.sh	-	template only
+scripts/run-command.mjs	same	local only
+scripts/run-with-budget-warning.sh	same	different
+scripts/sanitize-npm-userconfig.mjs	same	local only
+scripts/security-scope.mjs	same	local only
+scripts/setup-npm.mjs	same	local only
+scripts/setup-preview-gh.sh	same	local only
+scripts/simulate-fresh-merge.sh	same	different
+scripts/smoke-test-package.mjs	same	local only
+scripts/smoke_test_published_package.py	-	template only
+scripts/update-preview-images.mjs	same	local only
+scripts/use-module.mjs	same	local only
+scripts/validate-changeset.mjs	same	local only
+scripts/validate_changeset.py	-	template only
+scripts/version-and-commit.mjs	same	local only
+scripts/version-lock.mjs	same	local only
+scripts/version_and_commit.py	-	template only
+scripts/wait-for-npm.mjs	same	local only
