@@ -81,9 +81,15 @@ describe('publishable package metadata', () => {
           if (!existsSync(link)) {
             symlinkSync(resolve(entry), link);
           }
+          // An external link has no deno.json. Resolve the installed npm
+          // dependencies from node_modules when launching a backend.
+          const runtime = globalThis.Deno ? ['run', '-A'] : [];
+          if (globalThis.Deno && args[0] === 'launch') {
+            runtime.push('--node-modules-dir=manual');
+          }
           const result = spawnSync(
             process.execPath,
-            [...(globalThis.Deno ? ['run', '-A'] : []), link, ...args],
+            [...runtime, link, ...args],
             { encoding: 'utf8', timeout: 15000 }
           );
           expect(result.stderr).toBe('');

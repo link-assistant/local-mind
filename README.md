@@ -17,6 +17,8 @@ local-mind launch strata \
   --reasoning-loop-recovery recover
 ```
 
+The global command uses its Node shebang. If you explicitly run the installed symlink with Deno outside the project, use `deno run -A --node-modules-dir=manual "$(command -v local-mind)" launch ollama --dry-run` so Deno can find the npm dependencies.
+
 Add `--dry-run` to inspect the initial command, environment overrides and requested recovery value without running the backend. Strata may download model files on a real launch. It starts a background service and returns its addresses. The other servers run in the foreground.
 
 ```sh
@@ -78,7 +80,7 @@ For explicit recovery, use a recent Strata Terminal distribution with its Python
 
 On first start a small adapter runs inside the Terminal CLI process. It adds the typed value while Strata builds the exact model and context config and verifies it before starting the server. No client can reach a preliminary server with default recovery. The adapter leaves Strata's installed code unchanged. Without the flag, Local Mind runs the native command directly and leaves all config keys to Strata. Repeat the option when you need it on subsequent launches because Strata rebuilds its launch file.
 
-Changing recovery on a reused server requires `--restart`, which can interrupt requests. Local Mind checks the runtime profile, instance, owner and config digest before updating only its private `launch/<name>.json`. It waits for Strata to confirm readiness before reporting success. A failed restart can leave the original server running. Inspect it with `strata launch --status`.
+Changing recovery on a reused server requires `--restart`, which can interrupt requests. Local Mind checks the advertised loopback port, runtime profile, instance, owner and config digest before updating only its private `launch/<name>.json`. It waits for Strata to confirm readiness before reporting success. A failed restart can leave the original server running. Inspect it with `strata launch --status`.
 
 **Reasoning effort matters.** For Qwen4, the `recover` retry that switches to low effort targets `high` and `xhigh` instructions in the first system message. With `effort_position: "end"`, the requested effort can be in a later message, so that rule need not match the request's effort. In the [examined Strata version](dev/log/issues/1/pulls/2/README.md), when there is no eligible instruction to swap, Strata can end thinking and let the model answer. With `stop`, it ends the turn immediately upon loop detection.
 
