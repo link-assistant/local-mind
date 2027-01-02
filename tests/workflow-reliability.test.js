@@ -600,6 +600,27 @@ function getManualReleaseContext({
   return context;
 }
 describe('manual release quality gates', () => {
+  it('keeps app packages on arm64 when rotating macOS images', () => {
+    const { jobs } = parse(readWorkflow('.github/workflows/example-app.yml'));
+    for (const name of ['desktop-package', 'ios-build']) {
+      const runner = (actor, attempt, os = 'macos-15') =>
+        evaluateWorkflowIf(jobs[name]['runs-on'].slice(3, -2), {
+          actor,
+          attempt,
+          os,
+        });
+      expect(runner('github-actions[bot]', 1)).toBe('macos-15');
+      expect(runner('github-actions[bot]', 2)).toBe('macos-26');
+      expect(runner('github-actions[bot]', 3)).toBe('macos-15');
+      expect(runner('human', 2)).toBe('macos-15');
+      if (name === 'desktop-package') {
+        for (const os of ['windows-2025', 'ubuntu-24.04']) {
+          expect(runner('github-actions[bot]', 2, os)).toBe(os);
+        }
+      }
+    }
+  });
+
   it('limits drafts and rotates only portable bot retries', () => {
     const job = parse(readWorkflow('.github/workflows/release.yml')).jobs.test;
     const value = (expression, ctx) =>
